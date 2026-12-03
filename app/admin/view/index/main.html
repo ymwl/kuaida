@@ -1,0 +1,132 @@
+<style>
+    .welcome-wrap { padding: 18px 18px 0; }
+    .welcome-hero {
+        display: flex;
+        align-items: stretch;
+        justify-content: space-between;
+        background: linear-gradient(135deg, #1878cf 0%, #1E9FFF 100%);
+        border-radius: 6px;
+        color: #fff;
+        overflow: hidden;
+    }
+    .welcome-hero-main { padding: 26px 28px; flex: 1; }
+    .welcome-hero-main h2 { font-size: 22px; font-weight: 600; margin-bottom: 10px; color: #fff; }
+    .welcome-hero-main p { font-size: 14px; line-height: 24px; color: #eaf4ff; }
+    .welcome-hero-main .welcome-meta { font-size: 12px; color: #c5e6ff; margin-top: 8px; }
+    .welcome-hero-ad {
+        width: 260px;
+        padding: 22px 24px;
+        background: rgba(0, 0, 0, .16);
+        font-size: 13px;
+        line-height: 24px;
+    }
+    .welcome-ad-label { font-size: 12px; color: #cfeaff; margin-bottom: 6px; }
+    .welcome-ad-line b { font-size: 16px; letter-spacing: 1px; }
+    .welcome-hero-ad a { color: #fff; text-decoration: underline; }
+    .welcome-notice {
+        display: flex;
+        align-items: flex-start;
+        margin-top: 12px;
+        padding: 10px 14px;
+        background: #fffaf2;
+        border: 1px solid #ffe0b2;
+        border-radius: 4px;
+        font-size: 13px;
+        line-height: 22px;
+        color: #8a5a00;
+    }
+    .welcome-notice i { margin: 4px 8px 0 0; color: #ff9800; }
+    .welcome-notice p { margin: 0; }
+    .welcome-section-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: #393d49;
+        margin: 22px 0 12px;
+        padding-left: 10px;
+        border-left: 3px solid #009688;
+    }
+    .welcome-entries { display: flex; flex-wrap: wrap; margin: 0 -6px; }
+    .welcome-entry {
+        width: 148px;
+        margin: 0 6px 12px;
+        padding: 18px 12px;
+        background: #fff;
+        border: 1px solid #e6e6e6;
+        border-radius: 4px;
+        text-align: center;
+        color: #393d49;
+        text-decoration: none;
+        transition: all .2s;
+    }
+    .welcome-entry:hover { border-color: #009688; box-shadow: 0 2px 8px rgba(0, 150, 136, .18); color: #009688; }
+    .welcome-entry i { display: block; font-size: 22px; margin-bottom: 8px; color: #009688; }
+    .welcome-entry span { font-size: 13px; }
+    .welcome-empty { color: #999; font-size: 13px; padding: 6px; }
+    .welcome-info {
+        background: #fff;
+        border: 1px solid #e6e6e6;
+        border-radius: 4px;
+        padding: 14px 18px;
+        font-size: 13px;
+        color: #5f6b7a;
+    }
+    .welcome-info span { display: inline-block; margin-right: 26px; line-height: 24px; }
+    .welcome-foot { padding: 16px 4px 20px; font-size: 12px; color: #9aa4b2; }
+    /* 手机端小屏（宽≤768px）：欢迎横幅由左右结构改为上下结构 */
+    @media screen and (max-width: 768px) {
+        .welcome-hero { flex-direction: column; }
+        .welcome-hero-ad { width: auto; }
+    }
+</style>
+
+<div class="layuimini-container">
+    <div class="layuimini-main welcome-wrap">
+
+        <div class="welcome-hero">
+            <div class="welcome-hero-main">
+                <h2>欢迎使用 {$welcome.name}</h2>
+                <p>{$welcome.who}，这里是后台首页。左边菜单就是全部功能，常用的几个放在下面了。</p>
+                <p class="welcome-meta">当前版本 {$welcome.version}　构建 {$welcome.build}</p>
+            </div>
+            <div class="welcome-hero-ad">
+                <div class="welcome-ad-label">技术支持 · 定制开发 · 插件购买</div>
+                <div class="welcome-ad-line">微信：<b>zrwx978</b></div>
+                <div class="welcome-ad-line"><a href="http://www.laikephp.com/" target="_blank" rel="noopener">www.laikephp.com</a></div>
+            </div>
+        </div>
+
+        {notempty name="welcome.notice"}
+        <div class="welcome-notice">
+            <i class="fa fa-bullhorn"></i>
+            <div>{$welcome.notice|raw}</div>
+        </div>
+        {/notempty}
+
+        <div class="welcome-section-title">常用功能</div>
+        <!-- 用 layuimini-content-href 交给框架开新标签页：直接写普通 href 会把本页(iframe)顶掉，标签名还停在「首页」 -->
+        <div class="welcome-entries">
+            {volist name="entries" id="item"}
+            <a class="welcome-entry" href="javascript:;" layuimini-content-href="{$item.href}" data-title="{$item.title}">
+                <i class="{$item.icon}"></i>
+                <span>{$item.title}</span>
+            </a>
+            {/volist}
+            {empty name="entries"}
+            <div class="welcome-empty">当前账号还没有可用的菜单，请让管理员在「部门权限」里给你分配。</div>
+            {/empty}
+        </div>
+
+        <div class="welcome-section-title">运行环境</div>
+        <div class="welcome-info">
+            <span>PHP {$welcome.php}</span>
+            <span>MySQL {$welcome.mysql}</span>
+            <span>ThinkPHP {$welcome.think}</span>
+            <span>上传上限 {$welcome.upload}</span>
+        </div>
+
+        <div class="welcome-foot">
+            使用说明见程序根目录 README.md；授权升级、插件购买与技术支持联系微信 zrwx978。
+        </div>
+
+    </div>
+</div>

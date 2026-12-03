@@ -1,0 +1,124 @@
+<!doctype html>
+<html>
+<head>
+    {include file="public/head"/}
+    <script type="text/javascript">
+        //全局变量
+        var GV = {
+            ROOT: "/",
+            WEB_ROOT: "/",
+            JS_ROOT: "static/js/"
+        };
+    </script>
+    <script src="__MY_PUBLIC__/static/js/jquery.js"></script>
+</head>
+<body>
+<div class="wrap">
+    {include file="public/header"/}
+    <section class="section">
+        <div class="step">
+            <ul class="unstyled">
+                <li class="on"><em>1</em>检测环境</li>
+                <li class="on"><em>2</em>创建数据</li>
+                <li class="current"><em>3</em>完成安装</li>
+            </ul>
+        </div>
+        <div class="install" id="log">
+            <ul id="install-msg-panel" class="unstyled"></ul>
+        </div>
+        <div class="bottom text-center">
+            <a href="javascript:;"><i class="fa fa-refresh fa-spin"></i>&nbsp;正在安装...</a>
+        </div>
+    </section>
+    <script type="text/javascript">
+        $(function () {
+            runInstall();
+        });
+
+        var $panel   = $('#install-msg-panel');
+        var stepUrls = [
+            '/install.php?s=index/setDbConfig',
+            '/install.php?s=index/setSite'
+        ];
+
+        function appendMsg(html) {
+            $panel.append('<li>' + html + '</li>');
+            $('#log').scrollTop(1000000000);
+        }
+
+        function appendOk(msg) {
+            appendMsg('<i class="fa fa-check correct"></i> ' + msg);
+        }
+
+        function appendFail(msg, retry) {
+            var html = '<i class="fa fa-remove error"></i> ' + msg;
+            if (retry) {
+                html += ' <a href="javascript:;" class="btn btn-primary btn-xs js-retry-btn">重试</a>';
+            }
+            html += ' <a href="/install.php?s=index/step3" class="btn btn-default btn-xs">返回重新填写</a>';
+            var $item = $('<li>' + html + '</li>');
+            $panel.append($item);
+            $('#log').scrollTop(1000000000);
+            if (retry) {
+                // 只绑在这一行自己的「重试」上：同一页可能失败多次，用 id 会串到第一行
+                $item.find('.js-retry-btn').on('click', function () {
+                    $(this).attr('disabled', 'disabled').text('重试中…');
+                    retry();
+                });
+            }
+        }
+
+        // 第一步：导入出厂数据库（服务端会先核对表，已经存在的不会重复建）
+        function runInstall() {
+            appendMsg('正在导入数据库，请稍候…');
+            $.ajax({
+                url: '/install.php?s=index/install',
+                type: 'POST',
+                dataType: 'json',
+                success: function (res) {
+                    if (res.code != 1) {
+                        appendFail(res.msg, runInstall);
+                        return;
+                    }
+                    appendOk(res.msg + (res.data && res.data.tables ? '（共 ' + res.data.tables + ' 张表）' : ''));
+                    runStep(0);
+                },
+                error: function () {
+                    appendFail('导入请求失败：可能是网络中断或服务器超时。已建好的表不会重复创建，点「重试」即可继续', runInstall);
+                }
+            });
+        }
+
+        // 第二步：写数据库配置文件、建管理员、写站点地址
+        function runStep(index) {
+            if (index >= stepUrls.length) {
+                appendOk('安装完成，正在跳转…');
+                window.location = '/install.php?s=index/step5';
+                return;
+            }
+            $.ajax({
+                url: stepUrls[index],
+                type: 'POST',
+                dataType: 'json',
+                success: function (res) {
+                    if (res.code != 1) {
+                        appendFail(res.msg, function () {
+                            runStep(index);
+                        });
+                        return;
+                    }
+                    appendOk(res.msg);
+                    runStep(index + 1);
+                },
+                error: function () {
+                    appendFail('请求失败，请检查网络后重试', function () {
+                        runStep(index);
+                    });
+                }
+            });
+        }
+    </script>
+</div>
+{include file="public/footer"/}
+</body>
+</html>

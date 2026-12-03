@@ -1,0 +1,91 @@
+<div class="layuimini-container">
+    <div class="layuimini-main ai-cr-wrap" id="ai-cr-wrap">
+        <div class="ai-cr-body">
+        <blockquote class="layui-elem-quote">
+            会话 #{$row.id}：{$row.title|default='（无标题）'} ｜ 智能体：{$row.agent_text} ｜ 管理员ID：{$row.admin_id} ｜ 模型：{$row.model|default='-'} ｜ 消息数：{$row.message_count}
+        </blockquote>
+
+        {empty name="messages"}
+        <blockquote class="layui-elem-quote layui-quote-nm">该会话暂无对话消息。</blockquote>
+        {else /}
+        <div class="ai-cr-list">
+            {volist name="messages" id="m"}
+            <div class="ai-cr-item ai-cr-{$m.role}">
+                <div class="ai-cr-head">
+                    <span class="ai-cr-role">{$m.role_text}</span>
+                    <span class="ai-cr-time">{$m.time_text}</span>
+                    {if condition="$m.tool_name neq ''"}<span class="ai-cr-tool">工具：{$m.tool_name}</span>{/if}
+                </div>
+                {if condition="$m.tool_calls"}
+                <div class="ai-cr-tools">
+                    {volist name="m.tool_calls" id="tc"}
+                    <div class="ai-cr-tool-item"><b>{$tc.name}</b><span class="ai-cr-args">{$tc.args}</span></div>
+                    {/volist}
+                </div>
+                {/if}
+                {if condition="$m.content neq ''"}
+                <pre class="ai-cr-pre">{$m.content}</pre>
+                {/if}
+                {if condition="$m.plan_id neq ''"}
+                <div class="ai-cr-plan">待确认计划：{$m.plan_id}</div>
+                {/if}
+                {if condition="$m.context neq ''"}
+                <div class="ai-cr-ctx">
+                    <div class="ai-cr-ctx-head">页面上下文（元素拾取时携带）</div>
+                    <pre class="ai-cr-pre">{$m.context}</pre>
+                </div>
+                {/if}
+            </div>
+            {/volist}
+        </div>
+        {/empty}
+        </div>
+        <div class="ai-cr-nav" id="ai-cr-nav" style="display:none;">
+            <div class="ai-cr-nav-head">
+                <strong>提问定位</strong>
+                <span class="ai-cr-nav-count" id="ai-cr-nav-count"></span>
+                <a href="javascript:;" class="ai-cr-nav-fold" id="ai-cr-nav-fold" style="display:none;">展开</a>
+            </div>
+            <ol class="ai-cr-nav-list" id="ai-cr-nav-list"></ol>
+        </div>
+    </div>
+</div>
+<style>
+.ai-cr-list{padding:0 4px;}
+.ai-cr-item{border:1px solid #e6e6e6;border-left:4px solid #1e9fff;border-radius:4px;padding:10px 12px;margin-bottom:12px;background:#fafafa;}
+.ai-cr-user{border-left-color:#009688;background:#f2fbf9;}
+.ai-cr-tool{border-left-color:#ffb800;background:#fffbf0;}
+.ai-cr-head{margin-bottom:6px;}
+.ai-cr-role{font-weight:700;color:#1e9fff;margin-right:10px;}
+.ai-cr-user .ai-cr-role{color:#009688;}
+.ai-cr-tool .ai-cr-role{color:#b8860b;}
+.ai-cr-time{color:#999;font-size:12px;margin-right:10px;}
+.ai-cr-tool{color:#b8860b;font-size:12px;}
+.ai-cr-tools{margin-bottom:6px;}
+.ai-cr-tool-item{background:#fff;border:1px solid #eee;border-radius:4px;padding:6px 8px;margin-bottom:6px;font-size:12px;}
+.ai-cr-args{display:block;color:#666;word-break:break-all;white-space:pre-wrap;margin-top:4px;}
+.ai-cr-pre{background:#fff;border:1px solid #eee;border-radius:4px;padding:8px;margin:0;font-size:12px;white-space:pre-wrap;word-break:break-all;max-height:320px;overflow:auto;}
+.ai-cr-plan{margin-top:6px;color:#c00;font-weight:700;font-size:12px;}
+.ai-cr-ctx{margin-top:8px;}
+.ai-cr-ctx-head{font-size:12px;color:#1e9fff;font-weight:700;margin-bottom:4px;}
+
+/* 提问定位：桌面右侧常驻目录（随滚动吸顶），狭窄屏挤为顶部可折叠列表；不足 2 次提问时不显示 */
+.ai-cr-wrap.has-nav{display:flex;gap:16px;align-items:flex-start;}
+.ai-cr-body{flex:1;min-width:0;}
+.ai-cr-nav{flex:0 0 230px;position:sticky;top:10px;max-height:calc(100vh - 30px);overflow:auto;border:1px solid #e6e6e6;border-radius:4px;background:#fff;font-size:12px;}
+.ai-cr-nav-head{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:6px;padding:8px 10px;background:#f5f7fa;border-bottom:1px solid #eee;font-size:13px;}
+.ai-cr-nav-head strong{color:#333;}
+.ai-cr-nav-count{color:#999;}
+.ai-cr-nav-fold{margin-left:auto;color:#1e6fd9;white-space:nowrap;}
+.ai-cr-nav-list{margin:0;padding:0;list-style:none;}
+.ai-cr-nav-item{display:flex;gap:6px;padding:7px 10px;border-bottom:1px dashed #f0f0f0;cursor:pointer;line-height:1.5;color:#333;word-break:break-all;}
+.ai-cr-nav-item:hover{background:#f5faff;}
+.ai-cr-nav-idx{color:#1e6fd9;font-weight:700;flex:0 0 auto;}
+.ai-cr-nav-text{flex:1;min-width:0;color:#555;}
+.ai-cr-flash{outline:2px solid #ffb800;outline-offset:2px;}
+@media screen and (max-width:768px){
+.ai-cr-wrap.has-nav{display:block;}
+.ai-cr-nav{position:static;max-height:none;margin-bottom:12px;flex:none;}
+.ai-cr-nav.collapsed .ai-cr-nav-list{display:none;}
+}
+</style>

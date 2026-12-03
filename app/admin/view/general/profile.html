@@ -1,0 +1,63 @@
+<div class="layuimini-container">
+  <form id="app-form" class="layui-form layuimini-form layui-form-pane" method="post">
+    <div class="layui-form-item">
+      <label class="layui-form-label">{:lang('Username')}</label>
+      <div class="layui-input-block">
+        <input type="text" name="username" class="layui-input" value="{$info_raw.username|default=''}" readonly>
+      </div>
+    </div>
+
+    <div class="layui-form-item">
+      <label class="layui-form-label">当前密码</label>
+      <div class="layui-input-block">
+        <input type="password" name="oldpwd" placeholder="修改密码必须填写" class="layui-input">
+      </div>
+    </div>
+
+    <div class="layui-form-item">
+      <label class="layui-form-label">新密码</label>
+      <div class="layui-input-block">
+        <input type="password" name="newpwd" placeholder="不改密码无需填写" class="layui-input">
+      </div>
+    </div>
+
+    <div class="layui-form-item">
+      <label class="layui-form-label">确认新密码</label>
+      <div class="layui-input-block">
+        <input type="password" name="newpwd2" placeholder="不改密码无需填写确认新密码" class="layui-input">
+      </div>
+    </div>
+
+    <div class="layui-form-item">
+      <label class="layui-form-label">{:fy('Avatar')}</label>
+      <input type="hidden" name="admin_id" value="{$info_raw.admin_id|default=''}">
+      <div class="layui-input-block layuimini-upload">
+        <input name="avatar" id="avatar" class="layui-input files" placeholder="请上传{:fy('Avatar')}" value="{$info_raw.avatar|default=''}">
+        <div class="layuimini-upload-btn"><a class="layui-btn" data-upload="avatar" data-upload-number="one" data-upload-exts="png,jpg,jpeg,gif" data-upload-icon="image"><i class="fa fa-upload"></i> 上传</a></div>
+      </div>
+    </div>
+    <div class="layui-form-item">
+      <label class="layui-form-label">{:lang('email')}</label>
+      <div class="layui-input-block">
+        <input type="text" name="email" lay-verify="email" placeholder="{:lang('Please enter')}用户邮箱" class="layui-input" value="{$info_raw.email|default=''}"></div>
+    </div>
+
+    <div class="layui-form-item">
+      <label class="layui-form-label">{:lang('tel')}</label>
+      <div class="layui-input-block">
+        <input type="text" name="phone" lay-verify="phone" value="{$info_raw.phone|default=''}" placeholder="{:lang('Please enter')}手机号" class="layui-input">
+      </div>
+    </div>
+    <div class="layui-form-item">
+      <label class="layui-form-label">联系微信</label>
+      <div class="layui-input-block">
+        <input type="text" name="wechat"  placeholder="请填写联系微信" class="layui-input" value="{$info_raw.wechat|default=''}">
+      </div>
+    </div>
+    <div class="hr-line"></div>
+    <div class="layui-form-item text-center">
+      <button type="submit" class="layui-btn layui-btn-normal layui-btn-sm" lay-submit data-refresh="false">{:fy('Confirm')}</button>
+      <button type="reset" class="layui-btn layui-btn-primary layui-btn-sm">{:fy('Reset')}</button>
+    </div>
+  </form>
+</div>

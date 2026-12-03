@@ -1,0 +1,55 @@
+<div class="layuimini-container">
+    <form id="app-form" class="layui-form layuimini-form layui-form-pane" method="post">
+        <div class="layui-form-item">
+            <label class="layui-form-label">{:fy("Server")}</label>
+            <div class="layui-input-block">
+                <input type="text" lay-verify="required" name="smtp_server" placeholder="SMTP {:fy('Server')}" value="{$info.smtp_server|default=''}" class="layui-input">
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label">SMTP {:fy('Port')}</label>
+            <div class="layui-input-block">
+                <input type="text" lay-verify="required" name="smtp_port" placeholder="SMTP {:fy('Port')}" value="{$info.smtp_port|default=''}" class="layui-input">
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label">{:fy('Sender')}</label>
+            <div class="layui-input-block">
+                <input type="text" name="email_id" lay-verify="required" placeholder="{:fy('Sender')}" value="{$info.email_id|default=''}" class="layui-input">
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label">{:fy('Sending email address')}</label>
+            <div class="layui-input-block">
+                <input type="text" name="smtp_user" lay-verify="required" placeholder="{:fy("Sender's email address")}" value="{$info.smtp_user|default=''}" class="layui-input">
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">{:fy('Authentication code')}</label>
+            <div class="layui-input-block">
+                <input type="password" name="smtp_pwd" lay-verify="required" placeholder="SMTP {:fy('Authentication code')}" value="{$info.smtp_pwd|default=''}" class="layui-input">
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">{:fy('Test mailbox')}</label>
+            <div class="layui-input-block">
+                <input type="text" name="test_eamil" id="test_eamil" placeholder="{:fy('Test receiving email address')}" value="{$info.test_eamil|default=''}" class="layui-input">
+            </div>
+        </div>
+        <div class="layui-form-item layui-form-text">
+            <label class="layui-form-label">{:fy('Mail test content')}</label>
+            <div class="layui-input-block">
+                <textarea name="test_eamil_info" id="test_eamil_info" placeholder="{:lang('Please enter')} {:fy('Mail test content')}" class="layui-textarea">{$info.test_eamil_info|default=''}</textarea>
+            </div>
+        </div>
+
+        <div class="hr-line"></div>
+        <div class="layui-form-item text-center">
+            <button type="submit" class="layui-btn layui-btn-normal layui-btn-sm" lay-submit>{:lang('submit')}</button>
+            <button type="button" class="layui-btn layui-btn-warm layui-btn-sm" id="trySend">{:fy('Test sending')}</button>
+            <button type="reset" class="layui-btn layui-btn-primary layui-btn-sm">{:lang('Reset')}</button>
+        </div>
+    </form>
+</div>

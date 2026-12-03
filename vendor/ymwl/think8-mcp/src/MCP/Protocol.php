@@ -1,0 +1,223 @@
+<?php
+
+declare(strict_types=1);
+
+namespace ymwl\think8mcp\MCP;
+
+/**
+ * MCP (Model Context Protocol) 协议常量和消息构建工具
+ *
+ * 协议版本：2025-11-25
+ * 传输层：stdio (JSON-RPC 2.0)
+ */
+class Protocol
+{
+    // MCP 协议版本
+    public const PROTOCOL_VERSION = '2025-11-25';
+
+    /** @var string[] 按优先级从高到低排列的兼容协议版本 */
+    public const SUPPORTED_PROTOCOL_VERSIONS = [
+        '2025-11-25',
+        '2025-06-18',
+        '2025-03-26',
+        '2024-11-05',
+    ];
+
+    // Server 信息
+    public const SERVER_NAME    = 'think8-mcp';
+    public const SERVER_VERSION = '1.2.0';
+
+    // JSON-RPC 版本
+    public const JSONRPC_VERSION = '2.0';
+
+    // MCP 方法名称
+    public const METHOD_INITIALIZE          = 'initialize';
+    public const METHOD_INITIALIZED         = 'notifications/initialized';
+    public const METHOD_TOOLS_LIST          = 'tools/list';
+    public const METHOD_TOOLS_CALL          = 'tools/call';
+    public const METHOD_PING                = 'ping';
+    public const METHOD_CANCEL              = 'notifications/cancelled';
+    public const METHOD_LEGACY_CANCEL       = '$/cancelRequest';
+
+    // JSON-RPC 错误码
+    public const ERROR_PARSE_ERROR          = -32700;
+    public const ERROR_INVALID_REQUEST      = -32600;
+    public const ERROR_METHOD_NOT_FOUND     = -32601;
+    public const ERROR_INVALID_PARAMS       = -32602;
+    public const ERROR_INTERNAL_ERROR       = -32603;
+
+    /**
+     * 构建通用响应
+     */
+    private static function buildResponse(int|string|null $id, array $result): array
+    {
+        return [
+            'jsonrpc' => self::JSONRPC_VERSION,
+            'id'      => $id,
+            'result'  => $result,
+        ];
+    }
+
+    /**
+     * 构建 initialize 响应
+     *
+     * 协商回客户端请求的协议版本（若不支持则降级到已知最高版本）。
+     * 只声明 tools：MCP 服务端的职责是“能干什么活”（工具），不往客户端塞项目规范或提示词模板。
+     */
+    public static function buildInitializeResponse(int|string|null $id, string $clientVersion = ''): array
+    {
+        $negotiated = in_array($clientVersion, self::SUPPORTED_PROTOCOL_VERSIONS, true)
+            ? $clientVersion
+            : self::PROTOCOL_VERSION;
+
+        $result = [
+            'protocolVersion' => $negotiated,
+            'capabilities'    => [
+                'tools' => new \stdClass(),
+            ],
+            'serverInfo' => [
+                'name'    => self::SERVER_NAME,
+                'version' => self::SERVER_VERSION,
+            ],
+        ];
+
+        return self::buildResponse($id, $result);
+    }
+
+    /**
+     * 构建 tools/list 响应
+     */
+    public static function buildToolsListResponse(int|string|null $id, array $tools): array
+    {
+        return [
+            'jsonrpc' => self::JSONRPC_VERSION,
+            'id'      => $id,
+            'result'  => [
+                'tools' => $tools,
+            ],
+        ];
+    }
+
+    /**
+     * 构建 tools/call 成功响应
+     */
+    public static function buildToolCallResponse(int|string|null $id, string $text): array
+    {
+        return [
+            'jsonrpc' => self::JSONRPC_VERSION,
+            'id'      => $id,
+            'result'  => [
+                'content' => [
+                    [
+                        'type' => 'text',
+                        'text' => $text,
+                    ],
+                ],
+            ],
+        ];
+    }
+
+    /**
+     * 构建 tools/call 的"工具自身失败"响应（result 里带 isError: true）
+     *
+     * 与 buildErrorResponse 的分工：协议层错误（-326xx）表示"这条请求本身不合法"，
+     * 多数客户端会当成传输/客户端故障，不把错误正文交给模型；而参数填错、工具执行
+     * 失败属于"结果里的失败"，按 MCP 规范用 isError 标在 result 上返回，模型才看得到
+     * 失败原因，也才有可能改对参数后重试。
+     */
+    public static function buildToolErrorResponse(int|string|null $id, string $text): array
+    {
+        return [
+            'jsonrpc' => self::JSONRPC_VERSION,
+            'id'      => $id,
+            'result'  => [
+                'content' => [
+                    [
+                        'type' => 'text',
+                        'text' => $text,
+                    ],
+                ],
+                'isError' => true,
+            ],
+        ];
+    }
+
+    /**
+     * 构建错误响应
+     */
+    public static function buildErrorResponse(int|string|null $id, int $code, string $message, mixed $data = null): array
+    {
+        $error = [
+            'code'    => $code,
+            'message' => $message,
+        ];
+
+        if ($data !== null) {
+            $error['data'] = $data;
+        }
+
+        return [
+            'jsonrpc' => self::JSONRPC_VERSION,
+            'id'      => $id,
+            'error'   => $error,
+        ];
+    }
+
+    /**
+     * 构建 pong 响应（响应 ping 请求）
+     */
+    public static function buildPongResponse(int|string|null $id): array
+    {
+        return [
+            'jsonrpc' => self::JSONRPC_VERSION,
+            'id'      => $id,
+            'result'  => new \stdClass(),
+        ];
+    }
+
+    /**
+     * 将响应编码为 JSON 字符串
+     *
+     * @throws \JsonException
+     */
+    public static function encode(array $data): string
+    {
+        return json_encode(
+            $data,
+            // JSON_INVALID_UTF8_SUBSTITUTE：工具输出可能含非法 UTF-8（图片响应体、BLOB 列等），
+            // 替换为占位符而非直接抛异常导致响应 ID 丢失、客户端超时
+            JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR
+        );
+    }
+
+    /**
+     * 解码 JSON-RPC 请求
+     *
+     * @return array{id: int|string|null, method: string, params: array, isNotification: bool}
+     * @throws \JsonException|\InvalidArgumentException
+     */
+    public static function decode(string $json): array
+    {
+        $data = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
+
+        if (!is_array($data)) {
+            throw new \InvalidArgumentException('Invalid JSON-RPC request: not an object');
+        }
+
+        if (($data['jsonrpc'] ?? '') !== self::JSONRPC_VERSION) {
+            throw new \InvalidArgumentException('Invalid JSON-RPC version');
+        }
+
+        $method = $data['method'] ?? null;
+        if (!is_string($method) || $method === '') {
+            throw new \InvalidArgumentException('Missing or invalid method');
+        }
+
+        return [
+            'id'             => $data['id'] ?? null,
+            'method'         => $method,
+            'params'         => is_array($data['params'] ?? null) ? $data['params'] : [],
+            'isNotification' => !array_key_exists('id', $data),
+        ];
+    }
+}

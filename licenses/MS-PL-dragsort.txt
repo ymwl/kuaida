@@ -1,0 +1,74 @@
+jQuery List DragSort 许可全文（MS-PL）
+=====================================
+
+适用组件：jQuery List DragSort v0.5.2
+  包内位置：public/static/plugs/dragsort/jquery.dragsort.js
+  作者：Michael McDonald
+  原发布页：http://dragsort.codeplex.com/（CodePlex 已关站）
+  许可：Microsoft Public License（MS-PL，SPDX: MS-PL）
+
+依据（2026-11-17 核实）：
+  - 包内 bower.json 的 license 字段为 http://dragsort.codeplex.com/license；
+  - 该项目的 GitHub 镜像 https://github.com/SPOOCQ/jquery-dragsort 仓库许可标记为 MS-PL。
+
+Ms-PL 允许商用、修改、再分发，但有两条与交付直接相关：
+  3(C) 分发时必须保留软件中已有的版权、专利、商标与署名声明；
+  3(D) 以源码形式分发时，必须随包附上本许可全文——本文件即为满足这一条，
+       随交付包一起分发，不要删除。
+
+--------------------------------------------------------------------------------
+许可全文
+--------------------------------------------------------------------------------
+
+Microsoft Public License (Ms-PL)
+
+This license governs use of the accompanying software. If you use the
+software, you accept this license. If you do not accept the license, do not
+use the software.
+
+1.  Definitions
+The terms "reproduce," "reproduction," "derivative works," and "distribution"
+have the same meaning here as under U.S. copyright law. A "contribution" is
+the original software, or any additions or changes to the software. A
+"contributor" is any person that distributes its contribution under this
+license. "Licensed patents" are a contributor's patent claims that read
+directly on its contribution.
+
+2.  Grant of Rights
+     (A) Copyright Grant- Subject to the terms of this license, including the
+     license conditions and limitations in section 3, each contributor grants
+     you a non-exclusive, worldwide, royalty-free copyright license to
+     reproduce its contribution, prepare derivative works of its contribution,
+     and distribute its contribution or any derivative works that you create.
+
+     (B) Patent Grant- Subject to the terms of this license, including the
+     license conditions and limitations in section 3, each contributor grants
+     you a non-exclusive, worldwide, royalty-free license under its licensed
+     patents to make, have made, use, sell, offer for sale, import, and/or
+     otherwise dispose of its contribution in the software or derivative works
+     of the contribution in the software.
+
+3.  Conditions and Limitations
+     (A) No Trademark License- This license does not grant you rights to use
+     any contributors' name, logo, or trademarks.
+
+     (B) If you bring a patent claim against any contributor over patents that
+     you claim are infringed by the software, your patent license from such
+     contributor to the software ends automatically.
+
+     (C) If you distribute any portion of the software, you must retain all
+     copyright, patent, trademark, and attribution notices that are present in
+     the software.
+
+     (D) If you distribute any portion of the software in source code form,
+     you may do so only under this license by including a complete copy of
+     this license with your distribution. If you distribute any portion of the
+     software in compiled or object code form, you may only do so under a
+     license that complies with this license.
+
+     (E) The software is licensed "as-is." You bear the risk of using it. The
+     contributors give no express warranties, guarantees, or conditions. You
+     may have additional consumer rights under your local laws which this
+     license cannot change. To the extent permitted under your local laws, the
+     contributors exclude the implied warranties of merchantability, fitness
+     for a particular purpose and non-infringement.

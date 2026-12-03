@@ -1,0 +1,124 @@
+<!doctype html>
+<html>
+<head>
+    {include file="public/head"/}
+    <script src="__MY_PUBLIC__/static/common/js/jquery.2.1.1.min.js"></script>
+    <style>
+        .rewrite-correct, .rewrite-error {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    {include file="public/header"/}
+    <section class="section">
+        <div class="step">
+            <ul class="unstyled">
+                <li class="current"><em>1</em>检测环境</li>
+                <li><em>2</em>创建数据</li>
+                <li><em>3</em>完成安装</li>
+            </ul>
+        </div>
+        <div class="server">
+            <table width="100%">
+                <tr>
+                    <td class="td1">检测项</td>
+                    <td class="td1" width="20%">要求</td>
+                    <td class="td1" width="30%">当前状态</td>
+                    <td class="td1" width="20%">级别</td>
+                </tr>
+                <tr>
+                    <td>操作系统</td>
+                    <td>不限制</td>
+                    <td>{$os}</td>
+                    <td>—</td>
+                </tr>
+                {foreach name="checks" item="c"}
+                <tr>
+                    <td>{$c.name}</td>
+                    <td>{$c.need}</td>
+                    <td>
+                        {if $c.ok}
+                        <i class="fa fa-check correct"></i> {$c.current}
+                        {else/}
+                        <i class="fa fa-remove error"></i> {$c.current}
+                        {/if}
+                    </td>
+                    <td>
+                        {if $c.level == 'block'}
+                        <span style="color:#d9534f">必须满足</span>
+                        {else/}
+                        <span style="color:#f0ad4e">建议满足</span>
+                        {/if}
+                    </td>
+                </tr>
+                {if $c.tip}
+                <tr>
+                    <td colspan="4" style="color:#d9534f;background:#fdf7f7">{$c.tip}</td>
+                </tr>
+                {/if}
+                {/foreach}
+            </table>
+            {if $site_root_block}
+            <div style="padding:10px 0">
+                <p style="color:#f0ad4e;margin-bottom:6px">
+                    当前站点根指向项目根，且服务器不认 .htaccess（或根目录不可写）：不改的话 .env、日志、源码能被任何人从网址直接下载。
+                    不改也能装完，但装完请尽快把下面几行加进站点配置，保存后点「重新检测」。
+                </p>
+<pre style="background:#fbfbfb;border:1px solid #eee;padding:10px;margin:0;white-space:pre-wrap;word-break:break-all">{$site_root_block}</pre>
+            </div>
+            {/if}
+            <table width="100%">
+                <tr>
+                    <td class="td1">目录权限检查</td>
+                    <td class="td1" width="25%">写入</td>
+                    <td class="td1" width="25%">读取</td>
+                </tr>
+                {foreach name="folders" item="vo" key="dir"}
+                    <tr>
+                        <td>
+                            {$dir}
+                        </td>
+                        <td>
+                            {if condition="$vo['w']"}
+                                <i class="fa fa-check correct"></i> 可写
+                            {else/}
+                                <i class="fa fa-remove error"></i> 不可写
+                            {/if}
+                        </td>
+                        <td>
+                            {if condition="$vo['r']"}
+                                <i class="fa fa-check correct"></i> 可读
+                                {else/}
+                                <i class="fa fa-remove error"></i> 不可读
+                            {/if}
+                        </td>
+                    </tr>
+                {/foreach}
+            </table>
+            <div class="text-center" style="padding:12px 0">
+                {if $block_count > 0}
+                <span style="color:#d9534f">还有 {$block_count} 项「必须满足」的要求没有通过，修好后点下面的「重新检测」</span>
+                {else/}
+                    {if $warn_count > 0}
+                    <span style="color:#f0ad4e">{$warn_hint}</span>
+                    {else/}
+                    <span class="correct">环境检测全部通过</span>
+                    {/if}
+                {/if}
+            </div>
+        </div>
+        <div class="bottom text-center">
+            <a href="/install.php?s=index/step2" class="btn btn-primary">重新检测</a>
+            {if $block_count > 0}
+            <span class="btn btn-primary" style="opacity:.55;cursor:not-allowed" title="必须先满足所有「必须满足」项">下一步</span>
+            {else/}
+            <a href="/install.php?s=index/step3" class="btn btn-primary">下一步</a>
+            {/if}
+        </div>
+    </section>
+</div>
+{include file="public/footer"/}
+</body>
+</html>

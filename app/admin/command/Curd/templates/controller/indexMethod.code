@@ -1,0 +1,33 @@
+
+    public function index()
+    {
+        if ($this->request->isAjax()) {
+            if (input('selectFields')) {
+                return $this->selectList();
+            }
+            list($page, $limit, $where,$sort) = $this->buildTableParames();
+{{dataScopeCode}}            $count = $this->model
+                {{relationIndexMethod}}
+                ->where($where)
+                ->count();
+            $list=[];
+            if($count){
+              $list = $this->model
+                            {{relationIndexMethod}}
+                            ->where($where)
+                            ->page($page, $limit)
+                            ->order($sort)
+                            ->select();
+{{relationTextCode}}
+            }
+
+            $data = [
+                'code'  => 1,
+                'msg'   => '',
+                'count' => $count,
+                'data'  => $list,
+            ];
+            return json($data);
+        }
+        return $this->fetch();
+    }

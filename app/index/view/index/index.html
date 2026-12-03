@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{$name}</title>
+<meta name="description" content="{$name}：字段、表单、列表在后台配置即可使用，改完立刻生效。" />
+<link rel="shortcut icon" href="{:attrUrl($favicon)}" />
+<style>
+    * { -webkit-box-sizing: border-box; box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+        background: #f6f8fb;
+        color: #16233a;
+        line-height: 1.8;
+        -webkit-font-smoothing: antialiased;
+    }
+    a { color: #1d4ed8; text-decoration: none; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+    /* 顶部品牌条 */
+    .site-header { background: #fff; border-bottom: 1px solid #e8edf5; }
+    .header-inner { display: -webkit-box; display: flex; -webkit-box-align: center; align-items: center; padding-top: 20px; padding-bottom: 20px; }
+    .logo { width: 40px; height: 40px; border-radius: 10px; margin-right: 12px; object-fit: contain; }
+    .brand-name { font-size: 17px; font-weight: 700; letter-spacing: .5px; }
+    .brand-sub { font-size: 12px; color: #8a99ad; letter-spacing: 2px; }
+
+    /* 首屏 */
+    .hero { padding: 64px 0 48px; }
+    .hero h1 { margin: 0 0 18px; font-size: 38px; line-height: 1.35; letter-spacing: 1px; }
+    .lead { margin: 0 0 28px; max-width: 720px; font-size: 16px; color: #5a6b85; }
+    .badges { list-style: none; margin: 0; padding: 0; display: -webkit-box; display: flex; flex-wrap: wrap; }
+    .badges li {
+        margin: 0 12px 12px 0; padding: 7px 16px;
+        background: #eef4ff; color: #1d4ed8;
+        border-radius: 999px; font-size: 14px; white-space: nowrap;
+    }
+
+    /* 能力卡片 */
+    .features { padding: 8px 0 8px; }
+    .grid { display: -webkit-box; display: flex; flex-wrap: wrap; gap: 20px; }
+    .card {
+        -webkit-box-flex: 1; flex: 1 1 240px;
+        background: #fff; border: 1px solid #e8edf5; border-radius: 14px;
+        padding: 26px 24px;
+        box-shadow: 0 1px 2px rgba(16, 24, 40, .04);
+        -webkit-transition: box-shadow .2s ease, border-color .2s ease;
+        transition: box-shadow .2s ease, border-color .2s ease;
+    }
+    .card:hover { border-color: #cfdcf5; box-shadow: 0 8px 24px rgba(29, 78, 216, .08); }
+    .card-no {
+        display: inline-block; margin-bottom: 14px; padding: 2px 9px;
+        background: #f2f6ff; color: #1d4ed8;
+        border-radius: 6px; font-size: 12px; font-weight: 700; letter-spacing: 1px;
+    }
+    .card h2 { margin: 0 0 10px; font-size: 17px; line-height: 1.6; }
+    .card p { margin: 0; font-size: 14.5px; color: #5a6b85; }
+
+    /* AI 快搭助手 */
+    .ai-helper { padding: 8px 0 24px; }
+    .ai-box {
+        background: linear-gradient(135deg, #eef4ff 0%, #f7fbff 60%, #ffffff 100%);
+        border: 1px solid #d6e4ff; border-radius: 16px;
+        padding: 34px 32px;
+    }
+    .ai-badge {
+        display: inline-block; padding: 3px 10px;
+        background: #1d4ed8; color: #fff; border-radius: 6px;
+        font-size: 12px; font-weight: 700; letter-spacing: 1px;
+    }
+    .ai-head h2 { margin: 12px 0 0; font-size: 22px; line-height: 1.5; }
+    .ai-lead { margin: 14px 0 22px; max-width: 760px; font-size: 15px; color: #4a5568; }
+    .ai-points { list-style: none; margin: 0 0 22px; padding: 0; display: -webkit-box; display: flex; flex-wrap: wrap; gap: 16px; }
+    .ai-points li {
+        -webkit-box-flex: 1; flex: 1 1 240px;
+        background: #fff; border: 1px solid #e2eafc; border-radius: 12px;
+        padding: 16px 18px;
+    }
+    .ai-points b { display: block; margin-bottom: 6px; font-size: 15px; color: #16233a; }
+    .ai-points span { font-size: 14px; color: #5a6b85; }
+    .ai-note {
+        margin: 0; padding: 10px 14px;
+        background: #fffaf0; border-left: 3px solid #f5a524; border-radius: 6px;
+        font-size: 13px; color: #8a5a00;
+    }
+
+    /* 公告：后台没填就不显示整块 */
+    .notice { padding: 24px 0 8px; }
+    .notice-box {
+        background: #fffaf0; border-left: 4px solid #f5a524;
+        border-radius: 10px; padding: 20px 22px;
+    }
+    .notice-title { margin-bottom: 8px; font-size: 14px; font-weight: 700; color: #8a5a00; letter-spacing: 1px; }
+    .notice-body { font-size: 14px; color: #4a5568; }
+    .notice-body p { margin: 0 0 8px; }
+    .notice-body p:last-child { margin-bottom: 0; }
+    .notice-body img { max-width: 100%; height: auto; }
+
+    /* 页脚 */
+    .site-footer { margin-top: 56px; padding: 28px 0 44px; border-top: 1px solid #e8edf5; text-align: center; }
+    .site-footer p { margin: 0 0 6px; font-size: 13px; color: #8a99ad; }
+    .site-footer p:last-child { margin-bottom: 0; }
+    .admin-tip { color: #a9b5c6 !important; }
+
+    /* 手机端：单列、缩小留白 */
+    @media (max-width: 640px) {
+        .wrap { padding: 0 18px; }
+        .hero { padding: 36px 0 26px; }
+        .hero h1 { font-size: 27px; }
+        .lead { font-size: 15px; }
+        .card { flex: 1 1 100%; padding: 20px 18px; }
+        .ai-box { padding: 24px 18px; }
+        .ai-head h2 { font-size: 19px; }
+        .ai-points li { flex: 1 1 100%; padding: 14px 16px; }
+        .notice { padding-top: 8px; }
+        .site-footer { margin-top: 36px; }
+    }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+    <div class="wrap header-inner">
+        {if $favicon}
+        <img class="logo" src="{:attrUrl($favicon)}" alt="{$name}" />
+        {/if}
+        <div>
+            <div class="brand-name">{$name}</div>
+            <div class="brand-sub">系统已就绪</div>
+        </div>
+    </div>
+</header>
+
+<section class="hero">
+    <div class="wrap">
+        <h1>{$name}</h1>
+        <p class="lead">把业务系统从“写代码”变成“点几下”：字段、表单、列表都能在后台配置，改完刷新即生效，不用等开发排期。</p>
+        <ul class="badges">
+            <li>加字段不用改代码</li>
+            <li>一个功能一个插件</li>
+            <li>插件即装即卸不留残渣</li>
+        </ul>
+    </div>
+</section>
+
+<section class="ai-helper">
+    <div class="wrap">
+        <div class="ai-box">
+            <span class="ai-badge">AI 快搭助手</span>
+            <div class="ai-head">
+                <h2>聊着聊着，一个完整的功能插件就做出来了</h2>
+            </div>
+            <p class="ai-lead">不用先学会写代码。把「这个功能给谁用、要管哪几类数据、页面上有哪几个按钮、谁能看」说清楚，助手会建表、写后台页面、配权限、挂菜单，最后交付一个能在后台「插件管理」里直接安装的完整插件：装上就能用，卸载时文件和表一起收回，不留残渣。</p>
+            <ul class="ai-points">
+                <li>
+                    <b>一个功能，交付一个插件</b>
+                    <span>按表出页面只是起点：列表、表单、搜索、导出、权限、菜单一次长齐，做成能装能卸的插件，换台站点照样装上就用。</span>
+                </li>
+                <li>
+                    <b>每一步先给方案再动手</b>
+                    <span>建表、改字段、写文件、清数据都先列清单，确认之后才落盘；事后还能在变更记录里整批还原。</span>
+                </li>
+                <li>
+                    <b>交付前自己体检</b>
+                    <span>列表能不能搜、有没有详情页、金额有没有合计、时间字段存不存得进导不导得出，逐项查过再交付。</span>
+                </li>
+                <li>
+                    <b>手机上也能接着说</b>
+                    <span>半路想到的事掏出手机继续聊，对话记录与待确认的方案都不会丢。</span>
+                </li>
+            </ul>
+            <p class="ai-note">AI 快搭助手是独立插件，在后台「插件管理」里安装即可使用，需要先配置大模型接口；它属于开发期工具，系统交付上线后建议卸载并删除。</p>
+        </div>
+    </div>
+</section>
+
+<section class="features">
+    <div class="wrap grid">
+        <article class="card">
+            <span class="card-no">01</span>
+            <h2>字段和表单，后台点几下就配好</h2>
+            <p>加一个字段、改一个下拉选项、调整列表显示哪几列，都在后台完成。改完立刻生效，不用改代码，也不用停机。</p>
+        </article>
+        <article class="card">
+            <span class="card-no">02</span>
+            <h2>做出来的功能，是一个完整插件</h2>
+            <p>表、页面、权限、菜单一起生成，装进「插件管理」就是一套能用的功能；换台站点照样装上就用，不是一堆散落的文件。</p>
+        </article>
+        <article class="card">
+            <span class="card-no">03</span>
+            <h2>功能按需装，卸载不留尾巴</h2>
+            <p>插件装上就能用；不用了卸载时按账本把文件和数据一起清掉，不会留下一堆表和目录。</p>
+        </article>
+        <article class="card">
+            <span class="card-no">04</span>
+            <h2>按岗位分权，默认一律拒绝</h2>
+            <p>按岗位建组、勾选能看的页面；没有登记的权限一律不放行，避免新人误操作。</p>
+        </article>
+    </div>
+</section>
+
+{if $notice}
+<section class="notice">
+    <div class="wrap">
+        <div class="notice-box">
+            <div class="notice-title">系统公告</div>
+            <div class="notice-body">{$notice|raw}</div>
+        </div>
+    </div>
+</section>
+{/if}
+
+<footer class="site-footer">
+    <div class="wrap">
+        <p>{$copyright}</p>
+        {if $icp}<p>{$icp}</p>{/if}
+        <p class="admin-tip">请使用管理员提供的完整地址进入管理后台。</p>
+    </div>
+</footer>
+
+</body>
+</html>

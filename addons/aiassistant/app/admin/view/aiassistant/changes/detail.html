@@ -1,0 +1,57 @@
+<div class="layuimini-container">
+    <div class="layuimini-main">
+        <blockquote class="layui-elem-quote">
+            <strong>变更详情</strong>　批次：{$batch.label}　|　时间：{$batch.time}　|　动作：{$batch.action}
+            　|　状态：{$batch.status_text}　|　操作人：{$batch.admin_name}
+            {if condition="$batch.plan_id neq ''"}　|　计划：{$batch.plan_id}{/if}
+        </blockquote>
+
+        {if condition="$batch.reason neq ''"}
+        <blockquote class="layui-elem-quote layui-quote-nm" style="color:#c00;">
+            失败原因：{$batch.reason}　失败文件：{$batch.failed_file}
+        </blockquote>
+        {/if}
+
+        <table class="layui-table">
+            <thead>
+            <tr>
+                <th style="width:60px;">序号</th>
+                <th>文件</th>
+                <th style="width:80px;">类型</th>
+                <th style="width:170px;">当前状态</th>
+                <th style="width:190px;">备份文件</th>
+            </tr>
+            </thead>
+            <tbody>
+            {volist name="batch.rows" id="row"}
+            <tr>
+                <td>{$i}</td>
+                <td style="word-break:break-all;">{$row.path}</td>
+                <td>{$row.kind}</td>
+                <td{if condition="$row.level eq 'same'"} style="color:#1e9fff;"{elseif condition="$row.level eq 'reverted'"/} style="color:#16b777;"{else/} style="color:#ff5722;"{/if}>{$row.state}</td>
+                <td style="word-break:break-all;">{$row.backup}</td>
+            </tr>
+            {/volist}
+            </tbody>
+        </table>
+
+        {if condition="$batch.restore_lines"}
+        <blockquote class="layui-elem-quote layui-quote-nm">
+            <strong>还原记录</strong>
+            <ul>
+                {volist name="batch.restore_lines" id="line"}
+                <li>{$line}</li>
+                {/volist}
+            </ul>
+        </blockquote>
+        {/if}
+
+        <div style="margin-top:12px;">
+            {if condition="$can_restore"}
+            <a href="javascript:;" class="layui-btn layui-btn-danger" id="detailRestore"
+               data-dir="{$batch.dir}">还原这一批</a>
+            {/if}
+            <a href="javascript:history.back();" class="layui-btn layui-btn-primary">返回列表</a>
+        </div>
+    </div>
+</div>

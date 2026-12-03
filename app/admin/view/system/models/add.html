@@ -1,0 +1,74 @@
+<style>
+    .layui-iconpicker-body.layui-iconpicker-body-page .hide {
+        display: none;
+    }
+</style>
+<link rel="stylesheet" href="__MY_PUBLIC__/static/plugs/lay-module/autocomplete/autocomplete.css" media="all">
+<div class="layuimini-container">
+    <form id="app-form" class="layui-form layuimini-form">
+
+        <div class="layui-form-item">
+            <label class="layui-form-label required">模型名</label>
+            <div class="layui-input-block">
+                <input type="text" id="name" name="name" class="layui-input" lay-verify="required" lay-reqtext="{:fy('Please enter')}模型名" placeholder="{:fy('Please enter')}模型名" value="">
+                <tip>填写模型名。</tip>
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label required">表名</label>
+            <div class="layui-input-block">
+                <input type="text" id="table" name="table" class="layui-input" lay-verify="required" lay-reqtext="{:fy('Please enter')}表名" placeholder="{:fy('Please enter')}表名" value="">
+                <tip>填写表名。</tip>
+            </div>
+        </div>
+        <div class="layui-form-item  layui-row layui-col-xs12">
+            <label class="layui-form-label required">引擎</label>
+            <div class="layui-input-block">
+                <select name="engine" class="layui-select">
+                    {foreach $getEngineList as $key=>$vo}
+                    <option value="{$key}">{$vo|raw}</option>
+                    {/foreach}
+                </select>
+            </div>
+        </div>
+        <div class="layui-form-item  layui-row layui-col-xs12">
+            <label class="layui-form-label required">表格类型</label>
+            <div class="layui-input-block">
+                <select name="tabletype" class="layui-select">
+                    {foreach $getTabletypeList as $key=>$vo}
+                    <option value="{$key}">{$vo|raw}</option>
+                    {/foreach}
+                </select>
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label required">{:fy('Sort')}</label>
+            <div class="layui-input-block">
+                <input type="text" name="sort" class="layui-input" lay-verify="required|number" lay-reqtext="{:fy('Please enter')}{:fy('Sort')}" placeholder="{:fy('Please enter')}{:fy('Sort')}" value="100">
+                <tip>填写{:fy('Sort')}。</tip>
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label required">分页</label>
+            <div class="layui-input-block">
+                <input type="checkbox" name="is_page" checked lay-skin="switch" lay-text="{:fy('Open')}|{:fy('Close')}">
+                <!--<tip>填写{:fy('Sort')}。</tip>-->
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label required">{:fy('Status')}</label>
+            <div class="layui-input-block">
+                <input type="checkbox" name="status" checked lay-skin="switch" lay-text="{:fy('Open')}|{:fy('Close')}">
+                <!--<tip>填写{:fy('Sort')}。</tip>-->
+            </div>
+        </div>
+
+        <div class="hr-line"></div>
+        <div class="layui-form-item text-center">
+            <button type="submit" class="layui-btn layui-btn-normal layui-btn-sm" lay-submit>{:fy('Confirm')}</button>
+            <button type="reset" class="layui-btn layui-btn-primary layui-btn-sm">{:fy('Reset')}</button>
+        </div>
+
+    </form>
+</div>

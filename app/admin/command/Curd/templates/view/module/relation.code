@@ -1,0 +1,13 @@
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">{{comment}}</label>
+            <div class="layui-input-block">
+                <input type="text" name="{{field}}" class="layui-input"
+                       data-toggle="tableSelect" data-source="{{source}}"
+                       data-field="{{displayField}}" data-field-label="{{displayLabel}}"
+                       data-primary-key="{{pk}}" data-cols="{{cols}}"
+                       data-sync-field="{{syncField}}"
+                       data-value-text="{{valueText}}" {{required}} value="{{value}}"
+                       lay-reqtext="请选择{{comment}}" placeholder="点击选择{{comment}}">
+            </div>
+        </div>

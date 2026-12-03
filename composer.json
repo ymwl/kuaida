@@ -1,0 +1,56 @@
+{
+    "name": "ymwl/kuaida",
+    "description": "符号象快搭 - 后台字段可配、插件可装卸的私有化交付底座（ThinkPHP 8 多应用）",
+    "type": "project",
+    "keywords": [
+        "符号象快搭",
+        "后台管理",
+        "插件式后台",
+        "私有化部署"
+    ],
+    "license": "Apache-2.0",
+    "authors": [
+        {
+            "name": "符号象网络部"
+        }
+    ],
+    "require": {
+        "php": ">=8.2.0",
+        "topthink/framework": "^8.0",
+        "topthink/think-orm": "^3.0",
+        "topthink/think-filesystem": "^3.0",
+        "topthink/think-view": "^2.0",
+        "topthink/think-multi-app": "^1.1",
+        "phpoffice/phpspreadsheet": "^1.23",
+        "topthink/think-captcha": "^3.0",
+        "firebase/php-jwt": "^7.0",
+        "openspout/openspout": "^4.13",
+        "ymwl/think8-addons": "^1.0",
+        "endroid/qr-code": "6.0.9",
+        "ymwl/think8-mcp": "@dev",
+        "voku/anti-xss": "^4.1",
+        "phpmailer/phpmailer": "^7.2"
+    },
+    "require-dev": {
+        "symfony/var-dumper": "^4.2",
+        "topthink/think-trace": "^1.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "app\\": "app"
+        },
+        "psr-0": {
+            "": "extend/"
+        }
+    },
+    "config": {
+        "preferred-install": "dist","optimize-autoloader": true
+    },
+    "scripts": {
+        "post-autoload-dump": [
+            "@php think service:discover",
+            "@php think vendor:publish",
+            "@php extend/tools/lazy_voku.php"
+        ]
+    }
+}

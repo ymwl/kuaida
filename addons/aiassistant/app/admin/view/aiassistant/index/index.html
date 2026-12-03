@@ -1,0 +1,315 @@
+<div class="layuimini-container">
+    <div class="layuimini-main">
+        {if $ai_configured}
+        <blockquote class="layui-elem-quote">AI 快搭助手（模型：{$ai_model}）：可以直接对话提问；也可以用自然语言描述要建的业务模块，AI 会先给出建表 DDL / 文件清单预览，确认后才会执行。</blockquote>
+        <blockquote class="layui-elem-quote layui-quote-nm" style="color:#1e9fff;">建模场景默认按<b>插件</b>形态生成：产物写入 <code>addons/{插件名}/</code>，生成后到「插件管理」一键<b>安装</b>即生效、<b>卸载</b>可回收全部文件。</blockquote>
+        {else /}
+        <blockquote class="layui-elem-quote layui-quote-nm" style="color:#c00;">AI 未配置：请在后台「插件管理 - AI快搭助手 - 设置」里填写接口地址与 API Key，保存后刷新本页。</blockquote>
+        {/if}
+
+        {if is_dev_mode()}
+        <div class="ai-dev-tip" id="ai-dev-tip">
+            <i class="fa fa-exclamation-triangle"></i>
+            <span><b>开发模式已开启</b>：AI 可以建表、改表、生成页面、改代码、清空数据表。站点正式对外前，请把 <code>.env</code> 里的 <code>APP_DEV</code> 设为 <code>0</code> 并刷新页面。</span>
+            <a href="javascript:;" class="ai-tip-close" id="ai-dev-tip-close">知道了</a>
+        </div>
+        {/if}
+
+        {if $show_guide}
+        <div class="ai-guide" id="ai-guide">
+            <div class="ai-guide-title">第一次用？四步跑起来</div>
+            <ol class="ai-guide-steps">
+                <li><b>填接口和 Key</b>：{if auth('addon/config')}打开 <a href="{$settings_url}" target="_blank">插件设置</a>，接口地址默认 DeepSeek，Key 填「API Key」（密钥只填在这里，不要写进 <code>.env</code>）。{else /}联系超管在「插件管理 → AI快搭助手 → 设置」里填接口地址与 Key（密钥不要写进 <code>.env</code>）。{/if}</li>
+                <li><b>验连接</b>：保存后刷新本页，点「测试连接」，提示“连接正常”才算通。</li>
+                <li><b>选智能体</b>：默认助手就能用；要把角色、模型固定下来，超管在「管理智能体」里建系统智能体。</li>
+                <li><b>问第一句</b>：在下面描述要建的模块，AI 会先给建表与文件清单预览，确认后才执行；也可以直接点下面的快捷提问。</li>
+            </ol>
+            <div class="ai-guide-ops">
+                <button type="button" class="layui-btn layui-btn-normal layui-btn-sm" id="ai-guide-test">测试连接</button>
+                <a class="layui-btn layui-btn-primary layui-btn-sm" href="javascript:location.reload();">刷新本页</a>
+                <a href="javascript:;" class="ai-tip-close" id="ai-guide-close">先自己看看</a>
+            </div>
+        </div>
+        {/if}
+
+        <div class="ai-chat-bar">
+            <label class="ai-chat-bar-label">智能体</label>
+            <select id="ai-chat-agent" class="ai-chat-select"></select>
+            <button type="button" class="layui-btn layui-btn-primary layui-btn-sm" id="ai-chat-agent-manage">管理智能体</button>
+            <label class="ai-chat-bar-label">会话</label>
+            <select id="ai-chat-session" class="ai-chat-select"></select>
+            <button type="button" class="layui-btn layui-btn-primary layui-btn-sm" id="ai-chat-new">新对话</button>
+            <button type="button" class="layui-btn layui-btn-primary layui-btn-sm" id="ai-chat-records">对话记录</button>
+            <button type="button" class="layui-btn layui-btn-primary layui-btn-sm" id="ai-chat-memory">记忆</button>
+            <button type="button" class="layui-btn layui-btn-primary layui-btn-sm" id="ai-chat-test">测试连接</button>
+            <button type="button" class="layui-btn layui-btn-primary layui-btn-sm" id="ai-chat-nav-btn" style="display:none;">提问定位<span class="ai-chat-nav-num"></span></button>
+        </div>
+
+        <div class="ai-usage" id="ai-usage-text"></div>
+
+        <div class="ai-resume-tip" id="ai-resume-tip" style="display:none;"></div>
+
+        <div id="ai-agent-manager" class="ai-agent-manager" style="display:none;">
+            <div class="ai-agent-col ai-agent-list-col">
+                <div class="ai-agent-head">
+                    <strong>智能体</strong>
+                    <button type="button" class="layui-btn layui-btn-primary layui-btn-xs" id="ai-agent-new">新建</button>
+                </div>
+                <div id="ai-agent-list" class="ai-agent-list"></div>
+            </div>
+            <div class="ai-agent-col ai-agent-form-col">
+                <div class="ai-agent-head"><strong id="ai-agent-form-title">新建智能体</strong></div>
+                <input type="hidden" id="ai-agent-id" value="0">
+                <div class="ai-agent-field">
+                    <label>名称 *</label>
+                    <input type="text" id="ai-agent-name" class="layui-input" maxlength="30" placeholder="如：建模助手">
+                </div>
+                <div class="ai-agent-field">
+                    <label>简介</label>
+                    <input type="text" id="ai-agent-desc" class="layui-input" maxlength="255" placeholder="一句话说明用途">
+                </div>
+                <div class="ai-agent-field">
+                    <label>系统提示词</label>
+                    <textarea id="ai-agent-prompt" class="layui-textarea" rows="6" maxlength="4000" placeholder="例如：你是一名专注 ThinkPHP 后台建模的助手，先确认需求，再给出建表/改表方案。"></textarea>
+                </div>
+                <div class="ai-agent-field">
+                    <label>工具权限（仅显示全局已启用的工具）</label>
+                    <label class="ai-agent-tool" style="display:block;margin-bottom:6px;">
+                        <input type="checkbox" id="ai-agent-tools-all" checked> 全部工具（不限制）
+                    </label>
+                    <div id="ai-agent-tools" class="ai-agent-tools"></div>
+                </div>
+                <div class="ai-agent-row">
+                    <div class="ai-agent-field">
+                        <label>模型（可选）</label>
+                        <input type="text" id="ai-agent-model" class="layui-input" maxlength="60" placeholder="留空跟随全局">
+                    </div>
+                    <div class="ai-agent-field">
+                        <label>温度（可选）</label>
+                        <input type="number" id="ai-agent-temp" class="layui-input" step="0.1" min="0" max="2" placeholder="留空跟随全局">
+                    </div>
+                </div>
+                <div class="ai-agent-field">
+                    <label>开场白（可选）</label>
+                    <input type="text" id="ai-agent-welcome" class="layui-input" maxlength="500" placeholder="选择该智能体时显示">
+                </div>
+                <div class="ai-agent-row">
+                    <div class="ai-agent-field">
+                        <label>图标类名（可选）</label>
+                        <input type="text" id="ai-agent-icon" class="layui-input" maxlength="40" placeholder="fa fa-robot">
+                    </div>
+                    <div class="ai-agent-field">
+                        <label>排序</label>
+                        <input type="number" id="ai-agent-sort" class="layui-input" value="100">
+                    </div>
+                </div>
+                <div class="ai-agent-field" id="ai-agent-system-row" style="display:none;">
+                    <label><input type="checkbox" id="ai-agent-system"> 设为系统智能体（所有管理员可见，仅超管可改）</label>
+                </div>
+                <div class="ai-agent-actions">
+                    <button type="button" class="layui-btn layui-btn-normal layui-btn-sm" id="ai-agent-save">保存</button>
+                    <button type="button" class="layui-btn layui-btn-primary layui-btn-sm" id="ai-agent-reset">清空</button>
+                    <button type="button" class="layui-btn layui-btn-primary layui-btn-sm" id="ai-agent-close">收起</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="ai-memory-panel" class="ai-agent-manager" style="display:none;">
+            <div class="ai-agent-col ai-agent-form-col">
+                <div class="ai-agent-head">
+                    <strong>长期记忆</strong>
+                    <button type="button" class="layui-btn layui-btn-primary layui-btn-xs" id="ai-memory-close">收起</button>
+                </div>
+                <div class="ai-agent-desc" id="ai-memory-meta"></div>
+                <div class="ai-agent-field" style="margin-top:8px;">
+                    <label>记住的内容（一句能独立读懂的话，不超过 500 字）</label>
+                    <textarea id="ai-memory-content" class="layui-textarea" rows="3" maxlength="500" placeholder="例如：开票必须带税号，客户编号统一 8 位数字"></textarea>
+                </div>
+                <div class="ai-agent-field">
+                    <label>关键词（可选，逗号分隔，用于以后自动匹配相关对话）</label>
+                    <input type="text" id="ai-memory-keywords" class="layui-input" maxlength="160" placeholder="开票,税号">
+                </div>
+                <div class="ai-agent-actions">
+                    <button type="button" class="layui-btn layui-btn-normal layui-btn-sm" id="ai-memory-save">记住</button>
+                </div>
+                <div id="ai-memory-list" class="ai-memory-list"></div>
+            </div>
+        </div>
+
+        <div id="ai-quick" class="ai-quick" style="display:none;"></div>
+
+        <div id="ai-chat-log" class="ai-chat-log"></div>
+
+        <div class="ai-chat-input">
+            <textarea id="ai-chat-message" class="layui-textarea" placeholder="例如：帮我做一个客户管理插件，字段有姓名、手机号、备注（默认生成可安装/卸载的插件）"></textarea>
+            <div class="ai-chat-btns">
+                <button type="button" class="layui-btn layui-btn-normal" id="ai-chat-send">发送</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="ai-chat-nav-mask" id="ai-chat-nav-mask"></div>
+<div class="ai-chat-nav" id="ai-chat-nav">
+    <div class="ai-chat-nav-head">
+        <strong>提问定位</strong>
+        <span class="ai-chat-nav-tip">点击跳到对应提问</span>
+        <a href="javascript:;" class="ai-chat-nav-close" id="ai-chat-nav-close">关闭</a>
+    </div>
+    <div class="ai-chat-nav-list" id="ai-chat-nav-list"></div>
+</div>
+<script type="application/json" id="ai-chat-init">{:json_encode(['session_id' => (int)$current_session_id, 'sessions' => $sessions, 'history' => $history, 'agent_id' => (int)$current_agent_id, 'agents' => $agents, 'tool_catalog' => $tool_catalog, 'tools_supported' => (bool)$tools_supported, 'today_usage' => $today_usage, 'usage_limits' => $usage_limits, 'can_manage_system' => (bool)$can_manage_system, 'allow_user_agents' => (bool)$allow_user_agents, 'resumable' => $resumable, 'memory_enabled' => (bool)$memory_enabled, 'quick_questions' => $quick_questions], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT)}</script>
+<style>
+.ai-chat-bar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;}
+.ai-chat-bar-label{color:#666;font-size:13px;}
+.ai-chat-select{height:32px;line-height:32px;max-width:300px;border:1px solid #e6e6e6;border-radius:3px;padding:0 8px;background:#fff;}
+.ai-usage{color:#999;font-size:12px;margin:-2px 0 10px;}
+.ai-agent-manager{display:flex;gap:14px;border:1px solid #e6e6e6;border-radius:4px;padding:12px;margin-bottom:12px;background:#fff;}
+.ai-agent-col{min-width:0;}
+.ai-agent-list-col{width:260px;border-right:1px solid #eee;padding-right:12px;}
+.ai-agent-form-col{flex:1;}
+.ai-agent-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.ai-agent-list{max-height:440px;overflow:auto;}
+.ai-agent-group{font-size:12px;color:#999;margin:6px 0 4px;}
+.ai-agent-item{border:1px solid #eee;border-radius:4px;padding:8px;margin-bottom:8px;background:#fafafa;}
+.ai-agent-item.active{border-color:#1e9fff;background:#f0f8ff;}
+.ai-agent-name{font-weight:700;font-size:13px;}
+.ai-agent-badge{font-size:11px;color:#fff;background:#1e9fff;border-radius:2px;padding:1px 4px;margin-left:6px;font-weight:400;}
+.ai-agent-badge.user{background:#009688;}
+.ai-agent-desc{color:#888;font-size:12px;margin-top:4px;word-break:break-all;}
+.ai-agent-ops{margin-top:6px;}
+.ai-agent-field{margin-bottom:8px;}
+.ai-agent-field label{display:block;color:#666;font-size:12px;margin-bottom:4px;}
+.ai-agent-row{display:flex;gap:10px;}
+.ai-agent-row .ai-agent-field{flex:1;}
+.ai-agent-actions{margin-top:8px;}
+.ai-agent-tools{display:flex;flex-wrap:wrap;gap:6px 14px;border:1px solid #eee;border-radius:4px;padding:8px;max-height:150px;overflow:auto;background:#fafafa;}
+.ai-agent-tool{font-size:12px;color:#555;cursor:pointer;white-space:nowrap;}
+.ai-agent-tool input{margin-right:4px;vertical-align:-2px;}
+.ai-agent-tool .ai-risk{font-size:10px;color:#fff;background:#ff5722;border-radius:2px;padding:0 3px;margin-left:3px;}
+.ai-agent-tool .ai-risk.read{background:#1e9fff;}
+.ai-thinking{margin:4px 0 10px;border-left:3px solid #d2d2d2;padding:4px 0 4px 10px;color:#888;font-size:12px;}
+.ai-thinking summary{cursor:pointer;color:#999;}
+.ai-thinking-body{white-space:pre-wrap;word-break:break-word;margin-top:4px;max-height:220px;overflow:auto;}
+.ai-chat-log{height:440px;overflow-y:auto;border:1px solid #e6e6e6;border-radius:4px;padding:12px;background:#fafafa;margin-bottom:12px;}
+.ai-msg{margin-bottom:12px;line-height:1.6;}
+.ai-msg-role{display:inline-block;min-width:34px;font-weight:700;color:#1e9fff;margin-right:6px;}
+.ai-msg-user .ai-msg-role{color:#009688;}
+.ai-msg-body{display:inline-block;max-width:calc(100% - 44px);vertical-align:top;word-break:break-word;}
+.ai-msg-stream{white-space:pre-wrap;word-break:break-word;}
+.ai-msg-actions{margin:4px 0 6px 40px;}
+.ai-msg-actions .layui-btn{margin-right:6px;}
+.ai-quick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;}
+.ai-quick-item{border:1px solid #d2e3fb;background:#f5faff;color:#1e6fd9;border-radius:14px;padding:4px 12px;font-size:12px;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.ai-quick-item:hover{background:#e8f3ff;border-color:#9dc7f7;}
+.ai-msg-body code{background:#f2f3f5;border-radius:3px;padding:0 4px;font-family:Consolas,Monaco,monospace;font-size:12px;}
+.ai-msg-body pre.ai-md-code{background:#282c34;color:#e6e6e6;border-radius:4px;padding:8px 10px;margin:6px 0;overflow:auto;max-height:320px;font-size:12px;line-height:1.5;white-space:pre;}
+.ai-msg-body pre.ai-md-code code{background:none;color:inherit;padding:0;font-size:12px;}
+.ai-msg-body .ai-md-h{font-weight:700;margin:6px 0 4px;}
+.ai-msg-body ul,.ai-msg-body ol{margin:4px 0 4px 18px;}
+.ai-msg-body blockquote{border-left:3px solid #d2d2d2;margin:4px 0;padding:2px 0 2px 8px;color:#666;}
+.ai-msg-body table.ai-md-table{border-collapse:collapse;margin:6px 0;font-size:12px;}
+.ai-msg-body table.ai-md-table th,.ai-msg-body table.ai-md-table td{border:1px solid #e3e5e8;padding:4px 8px;text-align:left;vertical-align:top;word-break:break-word;}
+.ai-msg-body table.ai-md-table th{background:#f5f7fa;font-weight:700;}
+.ai-note{color:#b8860b;font-size:12px;margin:4px 0 4px 40px;}
+.ai-plan{border:1px solid #ffb800;border-radius:4px;padding:10px;margin:10px 0;background:#fffbf0;}
+.ai-plan-file{font-size:12px;color:#1e6fd9;margin-bottom:4px;word-break:break-all;}
+.ai-plan-toggle{cursor:pointer;}
+.ai-plan-fold{font-size:11px;color:#1e6fd9;font-weight:400;margin-left:6px;}
+.ai-msg .ai-note{margin-left:0;}
+.ai-plan-title{font-weight:700;margin-bottom:6px;color:#b8860b;}
+.ai-plan-pre{max-height:180px;overflow:auto;background:#fff;border:1px solid #eee;padding:8px;font-size:12px;white-space:pre-wrap;word-break:break-all;}
+.ai-plan-done{color:#009688;font-weight:700;}
+.ai-plan-history{border-color:#ccc;background:#f7f7f7;}
+.ai-plan-history .ai-plan-title{color:#888;}
+.ai-chat-btns{margin-top:8px;}
+/* 页面自检结果：与 ai-note 左对齐，问题清单单独成块 */
+.ai-pagecheck{margin:4px 0 10px 40px;border:1px solid #ffb800;border-radius:4px;padding:8px 10px;background:#fffbf0;color:#8a6d3b;font-size:12px;line-height:1.7;}
+.ai-pagecheck-item{word-break:break-all;margin-bottom:2px;}
+.ai-pagecheck-fix{margin-top:6px;margin-right:6px;}
+
+/* 提问定位：工具条按钮 + 右侧抽屉。只在提问过 2 次以上时出现，长对话里按问题跳转 */
+.ai-chat-nav-num{margin-left:4px;}
+.ai-chat-nav-mask{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.25);z-index:19891014;display:none;}
+.ai-chat-nav{position:fixed;top:0;right:0;bottom:0;width:320px;max-width:86%;background:#fff;z-index:19891015;box-shadow:-2px 0 12px rgba(0,0,0,.12);display:none;flex-direction:column;}
+.ai-chat-nav.open{display:flex;}
+.ai-chat-nav-head{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid #eee;background:#f5f7fa;flex:none;}
+.ai-chat-nav-head strong{font-size:14px;color:#333;}
+.ai-chat-nav-tip{flex:1;color:#999;font-size:12px;}
+.ai-chat-nav-close{color:#1e6fd9;font-size:12px;white-space:nowrap;}
+.ai-chat-nav-list{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;}
+.ai-chat-nav-item{display:block;padding:7px 12px;border-bottom:1px dashed #f0f0f0;font-size:13px;color:#333;line-height:1.5;word-break:break-all;text-decoration:none;}
+.ai-chat-nav-item:hover{background:#f5faff;}
+.ai-chat-nav-idx{color:#1e6fd9;font-weight:700;margin-right:6px;}
+.ai-msg-flash{outline:2px solid #ffb800;outline-offset:2px;border-radius:3px;}
+/* 长会话只画最后一屏，向上翻时用这个按钮往前补 */
+.ai-more{text-align:center;padding:2px 0 10px;}
+.ai-more-btn{display:inline-block;padding:4px 12px;border:1px dashed #d2d2d2;border-radius:3px;color:#666;font-size:12px;background:#fafafa;}
+.ai-more-btn:hover{color:#16baaa;border-color:#16baaa;}
+.ai-resume-tip{border:1px solid #ffb800;border-radius:4px;padding:8px 10px;margin-bottom:10px;background:#fffbf0;color:#8a6d3b;font-size:13px;}
+.ai-resume-tip .layui-btn{margin-left:8px;}
+.ai-memory-list{margin-top:10px;max-height:300px;overflow:auto;}
+.ai-memory-item{border:1px solid #eee;border-radius:4px;padding:8px;margin-bottom:8px;background:#fafafa;}
+.ai-memory-text{font-size:13px;line-height:1.6;word-break:break-word;}
+.ai-memory-item .ai-memory-del{margin-top:6px;}
+
+/* 开发模式提示与首次使用引导 */
+.ai-dev-tip{display:flex;align-items:flex-start;gap:8px;border:1px solid #ffb800;background:#fffbf0;color:#8a6d3b;border-radius:4px;padding:8px 10px;margin-bottom:10px;font-size:13px;line-height:1.6;}
+.ai-dev-tip .fa{margin-top:2px;color:#e6a23c;}
+.ai-dev-tip span{flex:1;}
+.ai-tip-close{white-space:nowrap;margin-left:8px;color:#1e6fd9;font-size:12px;}
+.ai-guide{border:1px solid #d2e3fb;background:#f7fbff;border-radius:4px;padding:10px 12px;margin-bottom:10px;}
+.ai-guide-title{font-weight:700;color:#1e6fd9;margin-bottom:6px;}
+.ai-guide-steps{margin:0 0 8px 0;padding-left:22px;color:#555;font-size:13px;line-height:1.8;}
+/* layui 全局重置了 li{list-style-type:none}，这里按更高特异性恢复序号 */
+.ai-guide-steps li{list-style:decimal;padding-left:2px;}
+.ai-guide-steps b{color:#333;}
+.ai-guide-ops{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+
+/* ==== 手机端（窄屏）适配：面板整屏化、按钮两列、输入区铺满 ==== */
+@media screen and (max-width: 768px){
+.layuimini-container{padding-top:10px;margin-right:0;}
+.layuimini-main{padding:10px;}
+.layuimini-main blockquote.layui-elem-quote{font-size:12px;line-height:1.6;padding:8px 10px;}
+.ai-chat-bar{gap:6px;}
+.ai-chat-bar-label{display:none;}
+.ai-chat-select{flex:1 1 100%;max-width:none;height:38px;line-height:38px;font-size:16px;}
+.ai-chat-bar .layui-btn{flex:1 1 calc(50% - 3px);margin:0;height:38px;line-height:38px;padding:0 4px;}
+#ai-chat-agent-manage{flex:1 1 100%;}
+.ai-usage{margin:0 0 8px;}
+.ai-chat-log{height:52vh;min-height:200px;padding:10px;-webkit-overflow-scrolling:touch;}
+.ai-msg{line-height:1.7;}
+.ai-msg-body{max-width:calc(100% - 32px);}
+.ai-msg-actions{margin-left:0;}
+.ai-quick-item{font-size:13px;line-height:26px;padding:2px 12px;}
+.ai-msg-role{min-width:28px;margin-right:4px;}
+.ai-note{margin-left:0;}
+.ai-pagecheck{margin-left:0;}
+.ai-plan{padding:8px;}
+.ai-plan-pre{max-height:140px;font-size:11px;}
+.ai-chat-input .layui-textarea{height:88px;padding:8px;font-size:16px;}
+.ai-chat-btns .layui-btn{display:block;width:100%;height:40px;line-height:40px;margin:0;}
+.ai-resume-tip .layui-btn{display:block;margin:8px 0 0;}
+.ai-dev-tip{font-size:12px;padding:8px;}
+.ai-guide{padding:8px 10px;}
+.ai-guide-steps{padding-left:20px;font-size:12px;line-height:1.7;}
+.ai-guide-ops .layui-btn{flex:1 1 auto;}
+/* 智能体 / 记忆面板：整屏抽屉，内容自己滚动 */
+.ai-agent-manager{position:fixed;top:0;right:0;bottom:0;left:0;z-index:19891015;display:block;margin:0;padding:12px;border:0;border-radius:0;background:#fff;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;}
+.ai-agent-list-col{width:auto;padding:0 0 10px;margin-bottom:10px;border-right:0;border-bottom:1px solid #eee;}
+.ai-agent-list{max-height:none;}
+.ai-agent-row{display:block;}
+.ai-agent-row .ai-agent-field{flex:none;}
+.ai-agent-tools{max-height:none;gap:4px 12px;}
+.ai-agent-tool{font-size:13px;line-height:26px;white-space:normal;}
+.ai-agent-manager input,.ai-agent-manager textarea{font-size:16px;}
+.ai-agent-actions{position:sticky;bottom:0;background:#fff;padding:8px 0 4px;border-top:1px solid #eee;}
+.ai-agent-actions .layui-btn{height:38px;line-height:38px;margin-bottom:4px;}
+.ai-agent-head .layui-btn{height:34px;line-height:34px;}
+.ai-memory-list{max-height:none;}
+body.ai-panel-open{overflow:hidden;}
+}
+@media screen and (max-width: 480px){
+.ai-chat-log{height:46vh;}
+.ai-agent-manager{padding:10px;}
+}
+</style>

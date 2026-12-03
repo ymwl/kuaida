@@ -1,0 +1,19 @@
+<link rel="stylesheet" href="__MY_PUBLIC__/static/plugs/zTree/css/zTreeStyle.min.css" media="all">
+<div class="layuimini-container">
+    <fieldset class="layui-elem-field">
+        <legend>配置权限{notempty name="group_title"}：{$group_title}{/notempty}</legend>
+        <div class="layui-field-box">
+            <form id="app-form" class="layui-form layuimini-form layui-form-pane" method="post">
+                <input type="hidden" name="id" value="{$group_id|default='0'}">
+                <ul id="treeDemo" class="ztree"></ul>
+                <div class="hr-line"></div>
+                <div class="layui-form-item text-center">
+                    <button type="submit" class="layui-btn layui-btn-normal layui-btn-sm" lay-submit>{:lang('submit')}</button>
+                </div>
+            </form>
+        </div>
+    </fieldset>
+</div>
+
+<!-- 权限树数据：控制器 json_encode（带 JSON_HEX_TAG）输出，脚本在 admin/js/auth/group.js 的 access 方法里读取 -->
+<script type="text/html" id="treeData">{$data|raw}</script>

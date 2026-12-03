@@ -1,0 +1,27 @@
+<div class="layuimini-container">
+  <form id="app-form" class="layui-form layuimini-form">
+
+    <blockquote class="layui-elem-quote">
+      本操作只把数据库表的现状抄进「模型管理 / 字段管理」，<b>不修改数据库表，也不动表里的数据</b>。<br>
+      表加过列或删过列都可以放心更新：新增列会自动登记，已删除列的登记会被清掉，验证规则、显示名称、栅格布局、描述、错误提示这些手工配置保持不变。
+    </blockquote>
+    <blockquote class="layui-elem-quote layui-quote-nm">
+      字段名称按数据库字段注释刷新：注释为空的字段更新后名称为空，建议先给列补上注释，或更新后到「字段管理」改回。<br>
+      控件类型、选项（列注释里括号与花括号那两段）与列表/编辑/搜索/合计/导出开关，只在注释里真的写了才按注释改；没写的保持你在「字段管理」里的设置不动。<br>
+      勾选多张表时逐张执行，中途某张失败会立即停止，已处理完的表不会退回。
+    </blockquote>
+
+    <div class="layui-form-item">
+      <label class="layui-form-label">勾选更新表</label>
+      <div class="layui-input-block">
+        <div id="multiple-select"></div>
+      </div>
+    </div>
+    <div class="hr-line"></div>
+    <div class="layui-form-item text-center">
+      <button type="submit" class="layui-btn layui-btn-normal layui-btn-sm" lay-submit>{:fy('Confirm')}</button>
+      <button type="reset" class="layui-btn layui-btn-primary layui-btn-sm">{:fy('Reset')}</button>
+    </div>
+
+  </form>
+</div>

@@ -1,0 +1,32 @@
+<div class="layuimini-container">
+    <form id="app-form" class="layui-form layuimini-form">
+        <div class="layui-form-item">
+            <label class="layui-form-label">{:fy('Parent')}</label>
+            <div class="layui-input-block">
+                <?php
+                $authGroup = \think\facade\Db::name('auth_group')->field('id,pid,title')->order('pid asc,id asc')->select();
+                $nav = new \fhx\Leftnav();
+                $authGroupTree = $nav->menu($authGroup);
+                $id=input('id');
+?>
+                <select name="pid" lay-verify="required" lay-filter="pid" >
+                    {volist name="authGroupTree" id="vo"}
+                    <option value="{$vo.id}" <?php if($vo['id']==$id)echo 'selected'; ?>>{$vo.lefthtml}{:fy($vo['title'])}</option>
+                    {/volist}
+                </select>
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label">{:fy('Group Name')}</label>
+            <div class="layui-input-block">
+                <input type="text" name="title" class="layui-input" lay-verify="required" placeholder="{:fy('Please enter')}{:fy('Group Name')}" value="">
+            </div>
+        </div>
+        <div class="hr-line"></div>
+        <div class="layui-form-item text-center">
+            <button type="submit" class="layui-btn layui-btn-normal layui-btn-sm" lay-submit>{:fy('Confirm')}</button>
+            <button type="reset" class="layui-btn layui-btn-primary layui-btn-sm">{:fy('Reset')}</button>
+        </div>
+
+    </form>
+</div>

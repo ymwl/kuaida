@@ -1,0 +1,29 @@
+<div class="layuimini-container">
+    <div class="layuimini-main">
+        <blockquote class="layui-elem-quote">
+            <?php echo config('version.name'); ?>当前版本： v<span id="version"><?php echo config('version.version'); ?></span>&nbsp;&nbsp;
+            <button id="upgrade" class="layui-btn layui-btn-sm layui-btn-warm">更新版本</button>
+            <?php if (!empty($can_restore_upgrade)): ?>
+            <button id="restore-upgrade" class="layui-btn layui-btn-sm layui-btn-primary" title="只回退上次系统整包升级覆盖过的文件，数据库与插件升级不在此列">还原上次整包升级</button>
+            <?php endif; ?>
+        </blockquote>
+        <div class="layui-tab" lay-filter="nav-tabs-index">
+            <ul class="layui-tab-title">
+                <li class="layui-this" data-value="local" data-field="scope">本地</li>
+                <li  data-value="net" data-field="scope">互联网</li>
+            </ul>
+            <input type="hidden" name="local_install">
+        </div>
+        <table id="currentTable" class="layui-table layui-hide"
+               data-auth-add="{:auth('addon/add')}"
+               data-auth-edit="{:auth('addon/edit')}"
+               data-auth-import="{:auth('addon/import')}"
+               data-auth-delete="{:auth('addon/delete')}"
+               data-auth-upgrade="{:auth('addon/upgrade')}"
+               data-auth-install="{:auth('addon/install')}"
+               data-auth-config="{:auth('addon/config')}"
+               lay-filter="currentTable">
+        </table>
+    </div>
+</div>
+

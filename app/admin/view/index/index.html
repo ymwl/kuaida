@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>{$system['name']}后台管理</title>
+    <meta name="renderer" content="webkit">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <!--[if lt IE 9]>
+    <script src="__MY_PUBLIC__/static/js/html5.min.js"></script>
+    <script src="__MY_PUBLIC__/static/js/respond.min.js"></script>
+    <![endif]-->
+    <link rel="stylesheet" href="__MY_PUBLIC__/static/plugs/layui-v2.9/css/layui.css?v={$config.VERSION}" media="all">
+    <link rel="stylesheet" href="__MY_PUBLIC__/static/plugs/font-awesome-4.7.0/css/font-awesome.min.css?v={$config.VERSION}" media="all">
+    <!-- 图标字体预加载：避免字体二次请求延迟导致箭头/图标偶尔不显示 -->
+    <link rel="preload" href="__MY_PUBLIC__/static/plugs/layui-v2.9/font/iconfont.woff2?v=293" as="font" type="font/woff2">
+    <link rel="preload" href="__MY_PUBLIC__/static/plugs/font-awesome-4.7.0/fonts/fontawesome-webfont.woff2?v=4.7.0" as="font" type="font/woff2">
+    <?php $admin_css = is_dev_mode() ? 'public.css' : 'public.min.css'; ?>
+    <!-- 样式指纹带上文件修改时间：改了就变地址，浏览器不会继续用旧缓存；开发模式引未压缩的 public.css，方便人工定位 -->
+    <link rel="stylesheet" href="__MY_PUBLIC__/static/admin/css/<?php echo $admin_css; ?>?v={$config.VERSION}-<?php echo filemtime(public_path() . 'static/admin/css/' . $admin_css); ?>" media="all">
+    <script>
+        window.CONFIG ={:json_encode($config,320)};
+    </script>
+    <?php
+$lang=\think\facade\Lang::getLangSet();
+if($lang=='en-us'){
+$l='_en';
+ }else{
+$l='';
+} ?>
+
+    <script src="__MY_PUBLIC__/static/plugs/layui-v2.9/layui.min.js" charset="utf-8" defer></script>
+    <script src="__MY_PUBLIC__/static/plugs/require-2.3.6/require.js" charset="utf-8" defer></script>
+    <script src="__MY_PUBLIC__/static/config-admin.min.js" charset="utf-8" defer></script>
+    <link rel="stylesheet" href="__MY_PUBLIC__/static/plugs/lay-module/layuimini/layuimini.min.css" media="all">
+    <link rel="stylesheet" href="__MY_PUBLIC__/static/plugs/lay-module/layuimini/themes/default.min.css" media="all">
+    <link rel="shortcut icon" href="{:attrUrl($system['favicon'])}" />
+    <!-- 旧版 IE 内核提示：layui-v2.9 含新语法，IE 无法解析，直接引导换浏览器 -->
+    <script src="__MY_PUBLIC__/static/admin/js/ie-notice.js"></script>
+</head>
+<body class="layui-layout-body layuimini-all">
+<div class="layui-layout layui-layout-admin">
+
+    <div class="layui-header header">
+        <div class="layui-logo layuimini-logo">
+            {$system['site_abbr']}
+        </div>
+
+        <div class="layuimini-header-content">
+            <a>
+                <div class="layuimini-tool"><i title="展开" class="fa fa-outdent" data-side-fold="1"></i></div>
+            </a>
+
+            <!--电脑端头部菜单-->
+            <ul class="layui-nav layui-layout-left layuimini-header-menu layuimini-menu-header-pc layuimini-pc-show">
+            </ul>
+
+            <!--手机端头部菜单-->
+            <ul class="layui-nav layui-layout-left layuimini-header-menu layuimini-mobile-show">
+                <li class="layui-nav-item">
+                    <a href="javascript:;"><i class="fa fa-list-ul"></i> 选择模块</a>
+                    <dl class="layui-nav-child layuimini-menu-header-mobile">
+                    </dl>
+                </li>
+            </ul>
+
+            <ul class="layui-nav layui-layout-right">
+
+                <li class="layui-nav-item" lay-unselect>
+                    <a class="refresh" href="javascript:;" data-refresh="刷新"><i class="fa fa-refresh"></i></a>
+                </li>
+                <li class="layui-nav-item" lay-unselect>
+                    <a href="javascript:;" data-clear="清理" class="layuimini-clear"><i class="fa fa-trash-o"></i></a>
+                </li>
+              <!--  <li class="layui-nav-item lay-unselect">
+                    <a href="javascript:;"><i class="fa fa-language"></i></a>
+                    <dl class="layui-nav-child">
+
+                        <dd>
+                            <a class="js-ajax-btn <?php if(cookie(config('lang.cookie_var'))=='zh-cn'){echo 'active';} ?>" href="javascript:;" data-url="index/language?lang=zh-cn"  data-refresh="1">简体中文</a>
+                        </dd>
+                        <dd>
+                            <a class="js-ajax-btn <?php if(cookie(config('lang.cookie_var'))=='en-us'){echo 'active';} ?>" href="javascript:;" data-url="index/language?lang=en-us" data-refresh="1">English</a>
+                        </dd>
+                    </dl>
+                </li>-->
+                <li class="layui-nav-item mobile layui-hide-xs" lay-unselect>
+                    <a href="javascript:;" data-check-screen="full"><i class="fa fa-arrows-alt"></i></a>
+                </li>
+
+                <li class="layui-nav-item layuimini-setting">
+                    <a href="javascript:;">
+                        <img src="{:attrUrl($admin['avatar'])}" class="layui-nav-img" width="50" height="50">
+                        <cite class="adminName">{$admin.username}</cite>
+                        <span class="layui-nav-more"></span>
+                    </a>
+                    <dl class="layui-nav-child">
+
+                        <dd>
+                            <a href="javascript:;" data-open="general/profile.html" data-title="{:lang('Profile')}">{:lang('Profile')}</a>
+                        </dd>
+                        <dd>
+                            <hr>
+                        </dd>
+                        <dd>
+                            <a href="javascript:;" class="login-out">{:lang('Logout')}</a>
+                        </dd>
+                    </dl>
+                </li>
+                <li class="layui-nav-item layuimini-select-bgcolor" lay-unselect>
+                    <a href="javascript:;" data-bgcolor="{:fy('Color scheme')}"><i class="fa fa-ellipsis-v"></i></a>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!--无限极左侧菜单-->
+    <div class="layui-side layui-bg-black layuimini-menu-left">
+    </div>
+
+    <!--初始化加载层-->
+    <div class="layuimini-loader">
+        <div class="layuimini-loader-inner"></div>
+    </div>
+
+    <!--手机端遮罩层-->
+    <div class="layuimini-make"></div>
+
+    <!-- 移动导航 -->
+    <div class="layuimini-site-mobile"><i class="layui-icon"></i></div>
+
+    <div class="layui-body">
+        <div class="layuimini-tab layui-tab-rollTool layui-tab" lay-filter="layuiminiTab" lay-allowclose="true">
+            <ul class="layui-tab-title">
+                <li class="layui-this" id="layuiminiHomeTabId" lay-id=""></li>
+            </ul>
+            <div class="layui-tab-control">
+                <li class="layuimini-tab-roll-left layui-icon layui-icon-left"></li>
+                <li class="layuimini-tab-roll-right layui-icon layui-icon-right"></li>
+                <li class="layui-tab-tool layui-icon layui-icon-down">
+                    <ul class="layui-nav close-box">
+                        <li class="layui-nav-item">
+                            <a href="javascript:;"><span class="layui-nav-more"></span></a>
+                            <dl class="layui-nav-child">
+                                <dd><a href="javascript:;" layuimini-tab-close="current">关 闭 当 前</a></dd>
+                                <dd><a href="javascript:;" layuimini-tab-close="other">关 闭 其 他</a></dd>
+                                <dd><a href="javascript:;" layuimini-tab-close="all">关 闭 全 部</a></dd>
+                            </dl>
+                        </li>
+                    </ul>
+                </li>
+            </div>
+            <div class="layui-tab-content">
+                <div id="layuiminiHomeTabIframe" class="layui-tab-item layui-show">
+
+                </div>
+
+            </div>
+            <div class="layui-footer footer footer-demo" id="admin-footer">
+                <div class="layui-main">
+                    <p style="text-align: center;">
+                        <script>
+                           document.write((new Date()).getFullYear()+'&copy; 符号象')
+                        </script>
+                        <span class="license"></span>
+                    {$system['copyright']}
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    !function(p){"use strict";!function(t){var s=window,e=document,i=p,c="".concat("https:"===e.location.protocol?"https://":"http://","sdk.51.la/js-sdk-pro.min.js"),n=e.createElement("script"),r=e.getElementsByTagName("script")[0];n.type="text/javascript",n.setAttribute("charset","UTF-8"),n.async=!0,n.src=c,n.id="LA_COLLECT",i.d=n;var o=function(){s.LA.ids.push(i)};s.LA?s.LA.ids&&o():(s.LA=p,s.LA.ids=[],o()),r.parentNode.insertBefore(n,r)}()}({id:"Kw4v0iTnDwdn8Xfr",ck:"Kw4v0iTnDwdn8Xfr",autoTrack:true,screenRecord:true});
+</script>
+</body>
+</html>

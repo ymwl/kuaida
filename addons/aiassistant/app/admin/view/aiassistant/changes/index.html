@@ -1,0 +1,17 @@
+<div class="layuimini-container">
+    <div class="layuimini-main">
+        <blockquote class="layui-elem-quote">
+            <strong>AI快搭助手 · 变更记录</strong>
+            （两类备份都在这里：AI「生成页面」这类一次改多个文件的写盘，以及 AI 改单个文件（改代码）。
+            点「详情」看文件清单与每个文件的现状，点「还原」把它们退回改之前的样子——
+            默认只还原之后没被人改过的文件，被改过的会跳过；确实要连手改一起退，再选「连改过的一起退」。
+            超过 30 天的旧备份会被自动清理；批量批次还限制最多 200 份。）
+        </blockquote>
+
+        <table id="currentTable" class="layui-table layui-hide"
+               data-auth-detail="{:auth('aiassistant.changes/detail')}"
+               data-auth-restore="{:auth('aiassistant.changes/restore')}"
+               lay-filter="currentTable">
+        </table>
+    </div>
+</div>

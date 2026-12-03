@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>{$system['name']}后台管理</title>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="renderer" content="webkit">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <!--[if lt IE 9]>
+    <script src="__MY_PUBLIC__/static/js/html5.min.js"></script>
+    <script src="__MY_PUBLIC__/static/js/respond.min.js"></script>
+    <![endif]-->
+    <link rel="stylesheet" href="__MY_PUBLIC__/static/plugs/layui-v2.9/css/layui.css" media="all">
+    <link rel="stylesheet" href="__MY_PUBLIC__/static/plugs/font-awesome-4.7.0/css/font-awesome.min.css" media="all">
+    <?php $admin_css = is_dev_mode() ? 'public.css' : 'public.min.css'; ?>
+    <!-- 样式指纹带上文件修改时间：public.min.css 改了地址就变，浏览器不会继续用旧缓存 -->
+    <link rel="stylesheet" href="__MY_PUBLIC__/static/admin/css/{$admin_css}?v={$config.VERSION}-{:filemtime(public_path() . 'static/admin/css/' . $admin_css)}" media="all">
+    <script>
+        window.CONFIG ={:json_encode($config,320)};
+    </script>
+    <?php
+$lang=\think\facade\Lang::getLangSet();
+if($lang=='en-us'){
+$l='_en';
+ }else{
+$l='';
+} ?>
+    <script src="__MY_PUBLIC__/static/plugs/layui-v2.9/layui.min.js" charset="utf-8"></script>
+    <script src="__MY_PUBLIC__/static/plugs/require-2.3.6/require.js" charset="utf-8"></script>
+    <script src="__MY_PUBLIC__/static/config-admin.min.js" charset="utf-8"></script>
+
+    <link rel="shortcut icon" href="{:attrUrl($system['favicon'])}" />
+    <!-- 窄屏列表卡片化：把中文表头写进单元格 data-label，桌面端不执行 -->
+    <script src="__MY_PUBLIC__/static/admin/js/table-card.js"></script>
+    <!-- 旧版 IE 内核提示：layui-v2.9 含新语法，IE 无法解析，直接引导换浏览器 -->
+    <script src="__MY_PUBLIC__/static/admin/js/ie-notice.js"></script>
+</head>
+<body>
+{__CONTENT__}
+{/* 插件页尾钩子：停用或未安装的插件不会输出任何内容 */}
+{:hook('admin_page_end')}
+</body>
+</html>

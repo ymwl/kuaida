@@ -1,0 +1,116 @@
+<div class="layuimini-container">
+    <script>
+        // 数组型配置项（type=array）点「添加」时用的行模板，框架按 key/value 写回隐藏 textarea 的 JSON。
+        // 行内提交名必须是 row[键名][序号][key|value]，与下方 table 的 data-name 保持一致。
+        window.Form = window.Form || {};
+        window.Form.config = window.Form.config || {};
+        if (!window.Form.config.fieldlisttpl) {
+            window.Form.config.fieldlisttpl = '<tr>' +
+                '<td><input type="text" name="<%=name%>[<%=index%>][key]" class="layui-input" value="<%=row.key||\'\'%>" placeholder="键" /></td>' +
+                '<td><input type="text" name="<%=name%>[<%=index%>][value]" class="layui-input" value="<%=row.value||\'\'%>" placeholder="值" /></td>' +
+                '<td><span class="layui-btn layui-btn-danger layui-btn-xs btn-remove"><i class="fa fa-times"></i></span> ' +
+                '<span class="layui-btn layui-btn-primary layui-btn-xs btn-dragsort"><i class="fa fa-arrows"></i></span></td>' +
+                '</tr>';
+        }
+    </script>
+    <form id="app-form" class="layui-form layuimini-form layui-form-pane">
+    <?php
+    // 缺键兜底：config.php 的配置项只写 title / type / value 时，下面取 rule / tip / options / extend 会刷
+    // Undefined array key（PHP 8）。这里只补渲染用的默认值，不回写 config.php，也不改保存链路。
+    //
+    // 转义说明：本模板引擎的 default_filter 就是 htmlentities，普通标签输出已自动转义一次，
+    // 所以值直接输出即可，再加 htmlentities 过滤器会变成双重转义（& 显示成 &amp;amp;）；
+    // 而 extend 是整段 HTML 属性，必须加 |raw 原样输出，否则其中的引号会被转成 &quot; 导致属性失效。
+    // （本注释内不要写大括号变量示例，模板引擎会把它当标签编译，切断 PHP 块）
+    if (!is_array($formData)) {
+        $formData = [];
+    }
+    $__cfg = [];
+    foreach ($formData as $__k => $__v) {
+        $__cfg[$__k] = array_merge([
+            'title'   => '', 'type' => 'string', 'value' => '', 'rule' => '',
+            'tip'     => '', 'extend' => '', 'options' => [], 'ok' => '', 'msg' => '',
+        ], is_array($__v) ? $__v : []);
+        if (!is_array($__cfg[$__k]['options'])) {
+            $__cfg[$__k]['options'] = [];
+        }
+        if ($__cfg[$__k]['value'] === null) {
+            $__cfg[$__k]['value'] = '';
+        }
+    }
+    $formData = $__cfg;
+    unset($__cfg, $__k, $__v);
+    ?>
+
+        {if !empty($rewrite_conflicts)}
+        <div class="layui-form-item">
+            <div class="layui-form-mid" style="line-height:22px;color:#FF5722;">
+                <b>以下伪静态地址已存在，已被其它插件占用：</b><br>
+                {volist name="rewrite_conflicts" id="conflict"}
+                · <code>{$conflict.rule}</code> —— 已被插件【{$conflict.owner_text}】占用<br>
+                {/volist}
+                保存或启用本插件时将被拦截，请更换本插件的地址，或先修改上述插件的伪静态规则。
+            </div>
+        </div>
+        {/if}
+
+        {foreach name="$formData" id="item" key="key"}
+            <div class="layui-form-item">
+                <label class="layui-form-label">{$item.title}</label>
+                <div class="layui-input-block">
+            {switch $item.type}
+                {case string|text}
+                    <input {$item.extend|raw} type="text" name="row[{$key}]" value="{$item.value}" class="layui-input" lay-verify="{$item.rule}" lay-reqText="{$item.tip}" placeholder="{$item.tip}" />
+                {/case}
+                {case number}
+                    <input {$item.extend|raw} type="number" step="any" name="row[{$key}]" value="{$item.value}" class="layui-input" lay-verify="{$item.rule}" lay-reqText="{$item.tip}" placeholder="{$item.tip}" />
+                {/case}
+                {case textarea}
+                    <textarea {$item.extend|raw} name="row[{$key}]" class="layui-textarea" rows="4" lay-verify="{$item.rule}" lay-reqText="{$item.tip}" placeholder="{$item.tip}">{$item.value}</textarea>
+                {/case}
+                {case select}
+                    <select {$item.extend|raw} name="row[{$key}]" lay-search>
+                        {foreach name="$item.options" id="optitle" key="opval"}
+                        <option value="{$opval}" {if $opval == $item.value}selected{/if}>{$optitle}</option>
+                        {/foreach}
+                    </select>
+                {/case}
+                {case radio}
+                    {foreach name="$item.options" id="optitle" key="opval"}
+                    <input {$item.extend|raw} type="radio" name="row[{$key}]" value="{$opval}" title="{$optitle}" {if $opval == $item.value}checked{/if}>
+                    {/foreach}
+                {/case}
+                {case switch}
+                    <input type="hidden" name="row[{$key}]" value="0" />
+                    <input {$item.extend|raw} type="checkbox" name="row[{$key}]" value="1" lay-skin="switch" lay-text="开启|关闭" {if $item.value == '1'}checked{/if} />
+                {/case}
+                {case array}
+                    <table class="layui-table fieldlist" data-name="row[{$key}]" lay-skin="nob" lay-size="sm">
+                        <tr>
+                            <th>键</th>
+                            <th>值</th>
+                            <th>操作</th>
+                        </tr>
+                        <tr>
+                            <td colspan="3"> <a href="javascript:;" class="layui-btn layui-btn-success layui-btn-xs btn-append"><i
+                                    class="fa fa-plus"></i>添加</a></td>
+                        </tr>
+                    </table>
+                    <textarea name="row[{$key}]" class="hide"><?php echo htmlspecialchars(json_encode(is_array($item['value']) ? $item['value'] : [], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), ENT_QUOTES, 'UTF-8');?></textarea>
+                {/case}
+                {default /}<?php echo is_array($item['value']) ? htmlspecialchars(json_encode($item['value'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), ENT_QUOTES, 'UTF-8') : htmlspecialchars((string)$item['value'], ENT_QUOTES, 'UTF-8');?>
+            {/switch}
+                    {notempty name="item.tip"}
+                    <div class="layui-form-mid layui-word-aux">{$item.tip}</div>
+                    {/notempty}
+                </div>
+            </div>
+        {/foreach}
+        <div class="hr-line"></div>
+        <div class="layui-form-item text-center">
+            <button type="submit" class="layui-btn layui-btn-normal layui-btn-sm" lay-submit>{:fy('Confirm')}</button>
+            <button type="reset" class="layui-btn layui-btn-primary layui-btn-sm">{:fy('Reset')}</button>
+        </div>
+
+    </form>
+</div>

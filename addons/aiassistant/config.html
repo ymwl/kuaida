@@ -1,0 +1,43 @@
+<div class="layuimini-container">
+    <form id="app-form" class="layui-form layuimini-form layui-form-pane">
+
+        {foreach name="$formData" id="item" key="key"}
+            <div class="layui-form-item">
+                <label class="layui-form-label">{$item.title}</label>
+                <div class="layui-input-block">
+            {switch $item.type}
+                {case text|string}
+                    <input {$item.extend} type="text" name="row[{$key}]" value="{$item.value}" class="layui-input" lay-verify="{$item.rule}" lay-reqText="{$item.tip}" placeholder="{$item.tip}" />
+                {/case}
+                {case number}
+                    <input {$item.extend} type="number" name="row[{$key}]" value="{$item.value}" class="layui-input" lay-verify="{$item.rule}" lay-reqText="{$item.tip}" placeholder="{$item.tip}" step="any" />
+                {/case}
+                {case textarea}
+                    <textarea {$item.extend} name="row[{$key}]" class="layui-textarea" rows="4" lay-verify="{$item.rule}" lay-reqText="{$item.tip}" placeholder="{$item.tip}">{$item.value}</textarea>
+                {/case}
+                {case radio}
+                    {foreach $item.options as $val=>$opt}
+                    <input {$item.extend} type="radio" name="row[{$key}]" value="{$val}" title="{$opt}" {if $item.value == $val}checked{/if} />
+                    {/foreach}
+                {/case}
+            {default /}{$item.value}
+            {/switch}
+                {if $item.tip}<tip>{$item.tip}</tip>{/if}
+                </div>
+            </div>
+        {/foreach}
+        <div class="hr-line"></div>
+        <div class="layui-form-item text-center">
+            <button type="submit" class="layui-btn layui-btn-normal layui-btn-sm" lay-submit>{:fy('Confirm')}</button>
+            <button type="reset" class="layui-btn layui-btn-primary layui-btn-sm">{:fy('Reset')}</button>
+        </div>
+
+    </form>
+</div>
+<script>
+if (window.layui && layui.use) {
+    layui.use('form', function () {
+        layui.form.render('radio');
+    });
+}
+</script>

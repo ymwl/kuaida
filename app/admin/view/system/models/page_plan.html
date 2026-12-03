@@ -1,0 +1,128 @@
+<div class="layuimini-container">
+    <div class="layuimini-main">
+        <blockquote class="layui-elem-quote">
+            生成前核对下面三个开关：勾「列表」的字段进表格，勾「表单」的进新增/编辑页，勾「搜索」的可在列表上方按值筛选。
+            核对结果会写回「字段管理」，以后加字段、换控件只改那里，这里生成的页面不用重新生成。
+        </blockquote>
+
+        {if $plan.warnings}
+        <div class="layui-card" style="margin-bottom:10px;">
+            <div class="layui-card-header" style="color:#FF5722;">动手前请先看这里</div>
+            <div class="layui-card-body">
+                {volist name="plan.warnings" id="warn"}
+                <p style="color:#FF5722;line-height:24px;">· {$warn}</p>
+                {/volist}
+            </div>
+        </div>
+        {/if}
+
+        <form id="app-form" class="layui-form layuimini-form" lay-filter="pagePlanForm">
+            <input type="hidden" name="table" id="pageTable" value="{$plan.table}">
+
+            <div class="layui-form-item">
+                <label class="layui-form-label">数据表</label>
+                <div class="layui-input-block">
+                    <input type="text" class="layui-input" value="{$plan.table}（{$plan.title}）" readonly>
+                    <tip>页面地址 {$plan.href}/index，控制器 {$plan.controller_path}（目录与命名和命令行 `php think curd` 一致）</tip>
+                </div>
+            </div>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label">菜单名称</label>
+                <div class="layui-input-block">
+                    <input type="text" name="menu_title" value="{$plan.title}" lay-verify="required"
+                           class="layui-input" placeholder="左侧菜单上显示的名字">
+                </div>
+            </div>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label">挂在哪个菜单下</label>
+                <div class="layui-input-block">
+                    <select name="menu_parent">
+                        {volist name="plan.menus" id="menu"}
+                        <option value="{$menu.id}">{$menu.title}</option>
+                        {/volist}
+                    </select>
+                    <tip>不确定就用第一项：会自动建一个一级菜单「业务管理」，生成后可在「权限管理 → 菜单规则」里挪位置。</tip>
+                </div>
+            </div>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label">字段核对</label>
+                <div class="layui-input-block">
+                    <table class="layui-table" lay-size="sm">
+                        <colgroup>
+                            <col width="180">
+                            <col>
+                            <col width="120">
+                            <col width="90">
+                            <col width="90">
+                            <col width="90">
+                        </colgroup>
+                        <thead>
+                        <tr>
+                            <th>字段</th>
+                            <th>显示名</th>
+                            <th>控件</th>
+                            <th>列表 <a href="javascript:;" class="js-col-all" data-switch="list" style="font-weight:normal;">全选</a></th>
+                            <th>表单 <a href="javascript:;" class="js-col-all" data-switch="form" style="font-weight:normal;">全选</a></th>
+                            <th>搜索 <a href="javascript:;" class="js-col-all" data-switch="search" style="font-weight:normal;">全选</a></th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {volist name="plan.fields" id="f"}
+                        <tr>
+                            <td>
+                                {$f.field}
+                                {if $f.is_key}<span class="layui-badge layui-bg-blue">主键</span>{/if}
+                                {if $f.is_join}<span class="layui-badge layui-bg-orange">关联</span>{/if}
+                            </td>
+                            <td>{$f.name}</td>
+                            <td>{$f.formtype}</td>
+                            <td><input type="checkbox" class="js-page-field" data-field="{$f.field}" data-switch="list" {if $f.list}checked{/if} {if $f.is_join}disabled{/if}></td>
+                            <td><input type="checkbox" class="js-page-field" data-field="{$f.field}" data-switch="form" {if $f.form}checked{/if}></td>
+                            <td><input type="checkbox" class="js-page-field" data-field="{$f.field}" data-switch="search" {if $f.search}checked{/if}></td>
+                        </tr>
+                        {/volist}
+                        </tbody>
+                    </table>
+                    <tip>「关联」控件的「列表」默认禁勾：列表要显示名称得手工加关联查询，本次只把它放进表单。</tip>
+                </div>
+            </div>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label">产出文件</label>
+                <div class="layui-input-block">
+                    <table class="layui-table" lay-size="sm">
+                        <tbody>
+                        {volist name="plan.files" id="file"}
+                        <tr>
+                            <td width="110">{$file.type}</td>
+                            <td>{$file.path}</td>
+                            <td width="90">
+                                <span class="layui-badge {$file.badge.color}">{$file.badge.text}</span>
+                            </td>
+                        </tr>
+                        {/volist}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="layui-form-item">
+                <label class="layui-form-label">覆盖已生成文件</label>
+                <div class="layui-input-block">
+                    <input type="checkbox" name="overwrite" value="1" lay-skin="switch" lay-text="覆盖|不覆盖">
+                    <tip>不勾时遇到同名文件会直接停下；标着「手写文件」的永远不会被覆盖（这种页面请直接改原文件）。确认要重新生成本工具产出过的页面再勾。</tip>
+                </div>
+            </div>
+
+            <div class="hr-line"></div>
+            <div class="layui-form-item text-center">
+                <button type="submit" class="layui-btn layui-btn-normal layui-btn-sm"
+                        lay-submit="system.models/generate_page" lay-filter="pagePlanSubmit">{:fy('Confirm')}</button>
+                <button type="reset" class="layui-btn layui-btn-primary layui-btn-sm">{:fy('Reset')}</button>
+            </div>
+        </form>
+    </div>
+</div>

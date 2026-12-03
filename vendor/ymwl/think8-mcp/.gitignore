@@ -1,0 +1,9 @@
+/vendor/
+/node_modules/
+/.idea/
+/.vscode/
+*.log
+*.zip
+.DS_Store
+composer.lock
+/.claude/settings.local.json

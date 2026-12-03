@@ -1,0 +1,15 @@
+<div class="layuimini-container">
+    <div class="layuimini-main">
+        <blockquote class="layui-elem-quote">
+            <strong>AI快搭助手 · 对话记录</strong>
+            （按会话聚合，展示每次对话的完整过程：提问、AI 回复、工具调用与待确认计划。）
+        </blockquote>
+
+        <table id="currentTable" class="layui-table layui-hide"
+               data-auth-detail="{:auth('aiassistant.chat/detail')}"
+               data-auth-delete="{:auth('aiassistant.chat/delete')}"
+               data-auth-continue="{:auth('aiassistant.index/index')}"
+               lay-filter="currentTable">
+        </table>
+    </div>
+</div>

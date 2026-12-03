@@ -1,0 +1,208 @@
+<style>
+    .layui-iconpicker-body.layui-iconpicker-body-page .hide {
+        display: none;
+    }
+</style>
+<link rel="stylesheet" href="__MY_PUBLIC__/static/plugs/lay-module/autocomplete/autocomplete.css" media="all">
+<script>
+    var parameter = '';
+</script>
+<div class="layuimini-container">
+    <form id="app-form" class="layui-form layuimini-form">
+        {if !empty($row.id)}<input type="hidden" name="id" value="{$row.id}">{/if}
+        <input type="hidden" name="table" value="{$row.table|default=''}">
+        <div class="layui-form-item">
+            <label class="layui-form-label required">{:fy('Field')}{:fy('Name')}</label>
+            <div class="layui-input-block">
+                <input type="text" id="name" name="name" class="layui-input" lay-reqtext="{:fy('Please enter')}{:fy('Field')}{:fy('Name')}"  lay-verify="required" placeholder="{:fy('Please enter')}{:fy('Field')}{:fy('Name')}" value="{$row.name|default=''}">
+            </div>
+        </div>
+
+        <div class="layui-form-item">
+            <label class="layui-form-label">字段图标</label>
+            <div class="layui-input-block">
+                <input type="text" name="icon" value="{$row.icon|default=''}" class="layui-input hide" lay-filter="icon" id="icon">
+                <tip>目前在前端展示使用的字体图标，请自行在图标库搜索图标。</tip>
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label">{:fy('Presentation name')}</label>
+            <div class="layui-input-block">
+                <input type="text" id="xsname" name="xsname" class="layui-input"  placeholder="{:fy('Please enter')}{:fy('Presentation name')}" value="{$row.xsname|default=''}">
+                <tip>{:fy('Fill out the form')}{:fy('Presentation name')}</tip>
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label required">{:fy('Field')}</label>
+            <div class="layui-input-block">
+                <input type="text" id="field" name="field" class="layui-input" lay-reqtext="{:fy('Please enter')}{:fy('Field')}" lay-verify="required"  placeholder="{:fy('Please enter')}{:fy('Field')}" value="{$row.field|default=''}"{if $is_edit} readonly{/if}>
+                <tip>数据库表字段名，{:fy('Must start with an English letter, followed by supported numbers and _')}，必须保证同一张表，字段名唯一。</tip>
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label">{:fy('Sort')}</label>
+            <div class="layui-input-block">
+                <input type="text" id="sort" name="sort" class="layui-input" lay-reqtext="{:fy('Please enter')}{:fy('Sort')}" placeholder="{:fy('Please enter')}{:fy('Sort')}" value="{$row.sort|default='100'}">
+            </div>
+        </div>
+        <div class="layui-form-item  layui-row layui-col-xs12">
+            <label class="layui-form-label required">{:fy('Field type')}</label>
+            <div class="layui-input-block">
+                <select name="type" class="layui-select" lay-search>
+                    {if isset($alldata['field']['type']['option'])}
+                    {foreach $alldata['field']['type']['option'] as $key=>$vo}
+                    <option value="{$key}"{if $key==$row.type} selected{/if}>{$vo|raw}</option>
+                    {/foreach}
+                    {/if}
+                </select>
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label">{:fy('Field length')}</label>
+            <div class="layui-input-block">
+                <input type="text" id="field_length" name="field_length" class="layui-input" lay-reqtext="{:fy('Please enter')}{:fy('Field length')}" placeholder="{:fy('Please enter')}{:fy('Field length')}" value="{$row.field_length|default='255'}">
+                <tip>{:fy('Enter the maximum number of characters that need to be saved in this field')}。</tip>
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label">{:fy('Default value')}</label>
+            <div class="layui-input-block">
+                <input type="text" id="default" name="default" class="layui-input" lay-reqtext="{:fy('Please enter')}{:fy('Default value')}" placeholder="{:fy('Please enter')}{:fy('Default value')}" value="{$row.default|default=''}">
+                <tip>{:fy('Please enter')}{:fy('Default value')}。</tip>
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label">{:fy('Validation rules')}</label>
+            <div class="layui-input-block">
+                <input type="text" id="rule" name="rule" data-toggle="selectPage" class="layui-input" data-multiple="true" data-field="name" data-primary-key="value" data-source='<?php echo json_encode(isset($config["ruleLst"]) ? $config["ruleLst"] : [], 320); ?>' value="{$ruleSelected|default=''}" placeholder="请选择校验规则，支持多选">
+                <tip>{:fy('Added edit data will be validated')}</tip>
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label">自定义正则</label>
+            <div class="layui-input-block">
+                <input type="text" id="regex" name="regex" class="layui-input" placeholder="请输入自定义正则，例如：/^[A-Za-z0-9]+$/" value="{$row.regex|default=''}">
+                <tip>自定义正则表达式，用于新增编辑验证</tip>
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label">验证消息</label>
+            <div class="layui-input-block">
+                <input type="text" id="msg" name="msg" class="layui-input" placeholder="请输入验证消息" value="{$row.msg|default=''}">
+                <tip>验证失败时显示的错误信息</tip>
+            </div>
+        </div>
+        <div class="layui-form-item  layui-row layui-col-xs12">
+            <label class="layui-form-label required">{:fy('form types')}</label>
+            <div class="layui-input-block">
+                <select name="formtype" class="layui-select" lay-search lay-filter="formtype">
+                    {foreach $formtypeOptions as $key=>$vo}
+                    <option value="{$key}"{if $key==$row.formtype} selected{/if}>{:fy($vo)}</option>
+                    {/foreach}
+                </select>
+            </div>
+        </div>
+        <div class="layui-form-item" id="option-item" style="display:none;">
+            <label class="layui-form-label">{:fy('Options')}</label>
+            <div class="layui-input-block">
+                <textarea type="text" id="option" name="option" class="layui-input" lay-reqtext="{:fy('Please enter')}{:fy('Options')}" placeholder="{:fy('Please enter')}{:fy('Options')}" >{$row.option|raw}</textarea>
+                <tip>{:fy('The form type is a single choice box, a multiple choice box, or a drop-down box. Example: 0: close, 1: open')}</tip>
+            </div>
+        </div>
+        {if $is_dev}
+        <div id="linked-field-area" style="display:none;">
+        <div class="layui-form-item">
+            <label class="layui-form-label">{:fy('Drop down the request address')}</label>
+            <div class="layui-input-block">
+                <input type="text" id="href" name="href" class="layui-input" lay-reqtext="{:fy('Please enter')}{:fy('Drop down the request address')}" placeholder="{:fy('Please enter')}ajax{:fy('Drop down the request address')}" value="{$row.href|default=''}">
+                <tip>{:fy('Please enter')}{:fy('Drop down the request address')}。</tip>
+            </div>
+        </div>
+        <div class="layui-form-item  layui-row layui-col-xs12">
+            <label class="layui-form-label required">{:fy('Association Table')}</label>
+            <div class="layui-input-block">
+                <select name="join_table" class="layui-select" lay-search>
+                    <option value="">{:fy('Please select')}</option>
+                    {foreach $getTableList as $key=>$vo}
+                    <option value="{$vo.value}"{if $row.join_table==$vo['value']} selected{/if}>{$vo.name|raw}</option>
+                    {/foreach}
+                </select>
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label">{:fy('Presentation field')}</label>
+            <div class="layui-input-block">
+                <input type="text" id="foreign_key" name="foreign_key" class="layui-input" lay-reqtext="{:fy('Please enter')}{:fy('Presentation field')}" placeholder="{:fy('Please enter')}{:fy('Presentation field')}" value="{$row.foreign_key|default='name'}">
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label">{:fy('Storage field')}</label>
+            <div class="layui-input-block">
+                <input type="text" id="relationship_primary_key" name="relationship_primary_key" class="layui-input" lay-reqtext="{:fy('Please enter')}{:fy('Storage field')}" placeholder="{:fy('Please enter')}{:fy('Storage field')}" value="{$row.relationship_primary_key|default='id'}">
+            </div>
+        </div>
+        </div>
+        {/if}
+        <div class="layui-form-item">
+            <label class="layui-form-label">{:fy('Description')}</label>
+            <div class="layui-input-block">
+                <textarea type="text" id="describe" name="describe" class="layui-input" lay-reqtext="{:fy('Please enter')}{:fy('Description')}" placeholder="{:fy('Please enter')}{:fy('Description')}" >{$row.describe|raw}</textarea>
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label required">{:fy('List display')}</label>
+            <div class="layui-input-block">
+                <input type="checkbox" name="list" {if $row.list==1}checked{/if} lay-skin="switch" lay-text="{:fy('Open')}|{:fy('Close')}">
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label required">{:fy('Form')}</label>
+            <div class="layui-input-block">
+                <input type="checkbox" name="{$formSwitchName}" {if $formSwitchChecked==1}checked{/if} lay-skin="switch" lay-text="{:fy('Open')}|{:fy('Close')}">
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label required">{:fy('Search')}</label>
+            <div class="layui-input-block">
+                <input type="checkbox" name="search" {if $row.search==1}checked{/if} lay-skin="switch" lay-text="{:fy('Open')}|{:fy('Close')}">
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label required">{:fy('Import')}</label>
+            <div class="layui-input-block">
+                <input type="checkbox" name="export" {if $row.export==1}checked{/if} lay-skin="switch" lay-text="{:fy('Open')}|{:fy('Close')}">
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label required">列表排序</label>
+            <div class="layui-input-block">
+                <input type="checkbox" name="list_sort" {if $row.list_sort==1}checked{/if} lay-skin="switch" lay-text="开启|关闭">
+                <tip>是否开启支持列表排序</tip>
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label">{:fy('width')}</label>
+            <div class="layui-input-block">
+                <input type="text" id="width" name="width" class="layui-input" lay-reqtext="{:fy('Please enter')}{:fy('Field')} {:fy('width')}" placeholder="{:fy('Please enter')}{:fy('Field')} {:fy('width')}" value="{$row.width|default='100'}">
+                <tip>列表展示的宽度值，单位px</tip>
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <label class="layui-form-label">布局</label>
+            <div class="layui-input-block">
+                <select name="grid">
+                    <option value="">请选择布局</option>
+                    <option value="layui-col-md4"{if $row.grid=='layui-col-md4'} selected{/if}>30%</option>
+                    <option value="layui-col-md6"{if $row.grid=='layui-col-md6'} selected{/if}>50%</option>
+                    <option value="layui-col-md12"{if $row.grid=='layui-col-md12'} selected{/if}>100%</option>
+                </select>
+                <tip>选择100%，则占满一行，50%就是一行的一半</tip>
+            </div>
+        </div>
+        <div class="hr-line"></div>
+        <div class="layui-form-item text-center">
+            <button type="submit" class="layui-btn layui-btn-normal layui-btn-sm" lay-submit>{:fy('Confirm')}</button>
+            <button type="reset" class="layui-btn layui-btn-primary layui-btn-sm">{:fy('Reset')}</button>
+        </div>
+    </form>
+</div>

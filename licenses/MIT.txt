@@ -1,0 +1,59 @@
+MIT 许可（MIT License）全文与适用组件
+=====================================
+
+适用组件（交付包内这几个组件没有自带许可文件，版本文档 THIRD-PARTY-NOTICES.md
+第三节已注明，此处保留它们的版权行与许可全文）：
+
+  1) UEditor（百度 FEX 团队）   public/static/ueditor/
+     Copyright (c) 2013 ueditor
+     上游：https://github.com/fex-team/ueditor/blob/master/LICENSE
+
+  2) qrcode.js（davidshimjs）   public/static/plugs/qrcode/qrcode.min.js
+     Copyright (c) 2012 davidshimjs
+     上游：https://github.com/davidshimjs/qrcodejs/blob/master/LICENSE
+
+  3) city-picker（tshi0912，本项目用的是在其源码上二次修改的版本）
+     public/static/plugs/city-picker/citypicker.js
+     Copyright (c) Tao Shi
+     上游：https://github.com/tshi0912/city-picker （README 末行：License MIT © Tao Shi）
+     说明：本项目只改了数据与交互细节，未改变其许可归属；如二次修改后对外单独分发
+           该文件，仍须保留这段版权与许可声明。
+
+  4) codemirror 2.2（UEditor 内附，编辑器里的代码高亮）
+     public/static/ueditor/third-party/codemirror/
+     Copyright (C) 2011 Marijn Haverbeke
+     上游：https://github.com/codemirror/codemirror5/blob/v2.2/LICENSE
+
+  5) SyntaxHighlighter（UEditor 内附，前台文章展示时的代码块着色；内含 XRegExp 1.5.1）
+     public/static/ueditor/third-party/SyntaxHighlighter/
+     Copyright (c) Alex Gorbatchev；XRegExp：Copyright (c) 2007-2012 Steven Levithan
+     上游：https://github.com/syntaxhighlighter/syntaxhighlighter（License: MIT）
+
+  6) html5shiv（压缩版，前台给 IE9 以下老浏览器补 HTML5 标签）
+     public/static/js/html5.min.js
+     Copyright (c) Alexander Farkas
+     上游：https://github.com/aFarkas/html5shiv（MIT）
+     说明：包内是压缩版，头部版权注释已被压缩工具删除，版权行以本文件为准。
+
+--------------------------------------------------------------------------------
+许可全文
+--------------------------------------------------------------------------------
+
+The MIT License (MIT)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
