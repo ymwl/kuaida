@@ -1,0 +1,1390 @@
+html, body {
+    min-height: 100vh;
+}
+.layuimini-container{
+    padding-top: 15px;margin-right: 1em;
+}
+.layuimini-main {
+    position: relative;
+    padding: 15px 15px;
+    background-color: #ffffff;
+    border: 1px solid #f2f2f2;
+    border-radius: 5px;
+}
+.text-center {
+    text-align: center;
+}
+.layuimini-form {
+    margin-top: 10px;
+}
+.easy-bg-white {
+    background-color: #ffffff;
+    height: auto;
+}
+.hr-line {
+    color: #fff;
+    height: 1px;
+    margin: 30px 0;
+    background-color: #fff;
+    border-top: 1px dashed #e7eaec;
+}
+/**重写layui表格自适应*/
+.layuimini-container .layui-table-cell {
+    height: 100%;
+    max-width: 100%;
+}
+/**数据表格-搜索表单样式*/
+.layuimini-container .table-search-fieldset {
+    margin: 0;
+    border: 1px solid #e6e6e6;
+    padding: 10px 20px 5px 20px;
+    color: #6b6b6b;
+}
+.layuimini-container .table-search-fieldset input::-webkit-input-placeholder {
+    color: #a9a9a9;
+}
+.layuimini-container .table-search-fieldset input:-ms-input-placeholder {
+    color: #a9a9a9;
+}
+
+.layuimini-container .table-search-fieldset input::-ms-input-placeholder {
+    color: #a9a9a9;
+}
+/**图标选择器*/
+.layui-iconpicker-body.layui-iconpicker-body-page .hide {
+    display: none;
+}
+/**必填红点 */
+.layui-form .required:after {
+    content: '*';
+    color: red;
+    margin-left: 4px;
+    font-weight: bold;
+}
+.layuimini-form > .layui-form-item > .layui-input-block tip, .layuimini-form > .layui-form-item > .layui-inline tip,.layui-form tip {
+    display: inline-block;
+    margin-top: 10px;
+    line-height: 15px;
+    font-size: 12px;
+    color: #a29c9c;
+}
+/** 按钮背景色 */
+.layuimini-container .layuimini-btn-primary {
+    color: #fff;
+    background-color: #2c3e50;
+}
+
+.layuimini-container .layui-btn-sm i {
+    font-size: 12px !important;
+}
+
+/**文件上传样式*/
+.layuimini-upload {
+    position: relative;
+}
+
+.layuimini-upload .layuimini-upload-btn {
+    display: inline-block;
+    position: absolute;
+    right: 0;
+    top: 0;
+    background-color: #fff;
+}
+
+/**
+ * webuploader 0.1.8 会把 pick 按钮的内容整个替换成一层 <div class="webuploader-pick">，
+ * 并给这一层套上官方默认主题（蓝底 + 10px/15px 内边距 + relative），于是原 layui 按钮里
+ * 又出现一个按钮，两层错位、遮罩也盖不住原按钮。
+ * 这里去掉这一层的自带主题，让它回归普通排版块，按钮外观完全由原 <a class="layui-btn"> 决定。
+ *
+ * 注意：不能拿 .webuploader-container 当前缀写选择器。webuploader-pick 是在 FilePicker.init()
+ * 里同步加上的，而 .webuploader-container 要等 runtime 异步连好后才补到原按钮上，
+ * 中间那一瞬规则不匹配，会先闪一下官方蓝底。改用「元素+class」复合选择器，
+ * 优先级 (0,1,1) 稳定压过 webuploader.css 的 .webuploader-pick / .webuploader-pick-hover (0,1,0)，
+ * 无需 !important，也不影响 .webuploader-pick-disable（opacity/pointer-events 未动）。
+ */
+div.webuploader-pick,
+a.webuploader-pick,
+span.webuploader-pick,
+button.webuploader-pick {
+    position: static;
+    display: block;
+    margin: 0;
+    padding: 0;
+    background: none;
+    border-radius: 0;
+    color: inherit;
+    text-align: inherit;
+    overflow: visible;
+}
+
+/**
+ * 文件选择遮罩（runtime 容器 div#rt_xxx，内含透明 label 与 invisible input）默认按上面
+ * 那一层的 offset 定位，尺寸只等于按钮的内容区，按钮左右内边距区域点了没反应。
+ * 这里强制铺满整个按钮（.webuploader-container 已是 relative，百分比按按钮内边距盒计算）。
+ */
+.webuploader-container > div[id^="rt_"] {
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+}
+
+.layuimini-upload-show {
+    display: block;
+    clear: both;
+    margin-top: 10px;
+    margin-bottom: 0;
+    pointer-events: auto;
+}
+
+.layuimini-upload-show li {
+    position: relative;
+    display: inline-block;
+    padding: 5px 10px 5px 10px;
+    border: 1px solid #e2e2e2;background-color: #eeeeee;
+}
+
+.layuimini-upload-show li img {
+    height: 80px;
+    object-fit: cover;max-width: 100%;
+}
+
+.layuimini-upload-show .uploads-delete-tip {
+    position: absolute;
+    right: 10px;
+    font-size: 12px;
+}
+
+.bg-red {
+    background-color: #e74c3c !important;
+}
+
+.color-red {
+    color: #e74c3c !important;
+}
+
+.badge {
+    display: inline-block;
+    min-width: 10px;
+    padding: 3px 7px;
+    font-size: 11px;
+    font-weight: bold;
+    color: #fff;
+    line-height: 1;
+    vertical-align: middle;
+    white-space: nowrap;
+    text-align: center;
+    background-color: #777777;
+    border-radius: 10px;
+}
+
+/**vue隐藏样式*/
+[v-cloak] {
+    display: none;
+}
+
+/**表格url样式*/
+.layuimini-table-url {
+    background-color: #1497f3;
+    color: #ffffff;
+    border-radius: 3px;
+    size: 8px !important;
+    padding: 2px
+}
+
+.layuimini-table-url:hover {
+    background-color: #1497f3;
+    color: #ffffff;
+    border-radius: 3px;
+    size: 8px !important;
+    padding: 2px
+}
+
+
+
+/**
+table样式
+ */
+.layuimini-container .layui-laypage .layui-laypage-curr .layui-laypage-em {
+    border-radius: 30px !important;
+    background-color: #1e9fff !important;
+}
+
+.layuimini-container .layui-table-tool {
+    background-color: #ffffff;
+    border-bottom: none !important;
+    padding-bottom: 15px !important;
+}
+
+.layuimini-container .layui-table-view {
+    border: none !important;
+}
+
+.layuimini-container .layui-table-box {
+    border-width: 1px;
+    border-style: solid;
+    border-color: #e6e6e6;
+}
+
+.layuimini-container .layui-table-page, .layui-table-total {
+    border-width: 0px 0 0;
+}
+
+.layuimini-container .layui-table-box .layui-table-header th {
+    font-weight: bold !important;
+    color: #565656 !important;
+}
+
+/**
+搜索
+ */
+.form-search .layui-btn {
+    height: 32px;
+    line-height: 28px;
+    font-size: 12px;
+    padding: 0 10px;
+}
+
+.form-search .layui-form-label {
+    padding: 0 8px;
+    height: 32px;
+    line-height: 30px;
+}
+
+/*.form-search .layui-input-inline {
+    width: 170px;
+}*/
+
+.form-search .layui-input-inline input,
+.form-search .layui-input-inline select {
+    width: 100%;
+    height: 32px;
+    padding: 2px 8px;
+    line-height: 1em;
+}
+
+.form-search .layui-form-select dl {
+    top: 31px;
+    padding: 0;
+}
+
+
+/**
+按钮
+ */
+.layuimini-container .layui-btn-success {
+    color: #fff;
+    background-color: #4bb368;
+    border-color: #4bb368;
+}
+
+.layuimini-container .layui-btn-danger {
+    color: #fff;
+    background-color: #f56c6c;
+    border-color: #f56c6c;
+}
+
+.layuimini-container .layui-table-tool .layui-btn + .layui-btn {
+    margin-left: 5px;
+}
+
+.layuimini-container .layui-table-tool .layui-inline[lay-event] {
+    width: 30px;
+    height: 30px;
+    line-height: 30px;
+    padding: 0px;
+}
+
+.layuimini-container .layui-table-tool .layui-inline .layui-icon {
+    font-size: 16px;
+}
+
+.layuimini-container .layui-table-tool-self {
+    right: 0px;
+}
+
+.layuimini-container .layui-table-tool {
+    padding: 10px 0px;
+}
+
+/**
+开关
+ */
+
+
+.layuimini-container .layui-form-switch em {
+    color: #fff !important;
+}
+
+
+
+.layuimini-container .layui-form-onswitch {
+    border-color: #1f9fff;
+    background-color: #1f9fff;
+}
+
+/**
+下拉选择
+ */
+
+
+/**
+弹出层样式
+ */
+.layui-layer-easy .layui-layer-title {
+    background: #2c3e50 !important;
+    color: #fff !important;
+    border-bottom: none;
+}
+
+
+
+
+
+.layui-layer-easy.layui-layer-border {
+    border: none !important;
+    box-shadow: 1px 1px 50px rgba(0, 0, 0, 0.3) !important;
+}
+
+.layui-layer-easy.layui-layer-iframe {
+    overflow: visible;
+}
+
+.layui-layer-easy .layui-layer-moves {
+    -webkit-box-sizing: content-box;
+    -moz-box-sizing: content-box;
+    box-sizing: content-box;
+}
+
+.layui-layer-easy .layui-layer-btn {
+    text-align: center !important;
+    padding: 10px !important;
+    background: #ecf0f1;
+    overflow: hidden;
+}
+
+.layui-layer-easy .layui-layer-btn a {
+    background-color: #95a5a6;
+    border-color: #95a5a6;
+    color: #fff !important;
+    height: 31px;
+    margin-top: 0;
+    border: 1px solid transparent;
+}
+
+.layui-layer-easy .layui-layer-btn .layui-layer-btn0 {
+    background-color: #1E9FFF;
+    border-color: #1E9FFF;
+}
+
+.layui-layer-easy .layui-layer-footer {
+    padding: 8px 20px;
+    background-color: #ecf0f1;
+    height: auto;
+    text-align: inherit !important;
+}
+
+.layui-layer-easy .layui-layer-setwin > a {
+    background: none !important;
+}
+
+.layui-layer-easy .layui-layer-setwin > a cite {
+    display: none;
+}
+
+.layui-layer-easy .layui-layer-setwin > a:after {
+    content: "\e625";
+    font-family: iconfont;
+    font-style: normal;
+    font-weight: normal;
+    text-decoration: inherit;
+    position: absolute;
+    font-size: 18px;
+    color: #fff;
+    margin: 0;
+    z-index: 1;
+}
+
+.layui-layer-easy .layui-layer-setwin > a:hover {
+    text-decoration: none !important;
+    background: none !important;
+}
+
+.layui-layer-easy .layui-layer-setwin > a:focus {
+    text-decoration: none !important;
+}
+
+.layui-layer-easy .layui-layer-setwin .layui-layer-min {
+    display: none;
+}
+
+.layui-layer-easy .layui-layer-setwin .layui-layer-min:after {
+    content: "\e625";
+}
+
+
+
+.layui-layer-easy .layui-layer-setwin .layui-layer-maxmin {
+    display: none;
+}
+
+.layui-layer-easy .layui-layer-setwin .layui-layer-maxmin:after {
+    content: "\e624";
+}
+
+
+.layui-layer-easy .layui-layer-setwin .layui-layer-close2,
+.layui-layer-easy .layui-layer-setwin .layui-layer-close2:hover {
+    background: url('../libs/layer/dist/theme/default/icon.png') no-repeat -149px -31px !important;
+    top: -30px;
+    right: -30px;
+}
+
+.layui-layer-easy .layui-layer-setwin .layui-layer-close2:after,
+.layui-layer-easy .layui-layer-setwin .layui-layer-close2:hover:after {
+    display: none;
+}
+
+.layui-layer-content {
+    clear: both;
+}
+
+.layui-layer-easy-msg {
+    min-width: 100px;
+}
+
+.layui-layer-easy-tab .layui-layer-title .layui-this {
+    color: #333;
+}
+
+.layui-layer-easy-tab .layui-layer-content .layui-layer-tabmain {
+    margin: 0;
+    padding: 0;
+}
+/*.layui-form-label {
+    width: 100px;
+}
+.layui-input-block {
+    margin-left: 130px;
+}*/
+@media screen and (max-width: 1024px) {
+    .layuimini-form .layui-form-item {
+        position: relative;
+        padding: 0 10px 0 0;
+        line-height: 24px;
+    }
+}
+
+@media screen and (max-width: 768px) {
+    /*.easyadmin-export-btn{
+        display: none;
+    }*/
+ /*   .layui-form-label {
+        width: 90px;
+    }
+    .layui-input-block {
+        margin-left: 120px;
+    }*/
+}
+
+/**
+资源加载锁
+ */
+.easy-load-lock {
+    cursor: not-allowed;
+}
+
+.line-limit-length {
+    width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    background: goldenrod;
+    white-space: nowrap;
+}
+.form-readonly{
+    pointer-events:none;
+}
+.hide {
+    display: none !important;
+}
+.show {
+    display: block !important;
+}
+
+.fieldlist .layui-btn+.layui-btn {
+    margin-left: 0;
+}
+.fieldlist .layui-input{height: 31px;}
+.red{
+    color: red;
+}
+.green{
+    color: #66b546;
+}
+.layuimini-logo a{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+}
+.layuimini-logo h1{
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.clear{zoom:1;}
+.clear:after{content:"";display:block;clear:both;}
+
+.active{
+    background-color: #f6f6f6;
+    color: rgba(0,0,0,.8)
+}
+@media screen and (max-width: 1024px) {
+    .layui-nav .layui-nav-item a{
+        padding: 0 8px;
+    }
+}
+.layui-table-body table{height: 100%;}
+/* tableSelect 弹窗表格不能撑满：弹窗容器固定 315px，数据少时两行会被均分成上百像素高 */
+.tableSelect .layui-table-body table{height: auto;}
+.layuimini-upload-btn .layui-btn+.layui-btn{margin-left: 0;}
+div.sp_container_combo{height: 38px!important;}
+ul.sp_element_box{padding-top: 6px!important;}
+.layui-form-select dl{z-index: 99999}
+.layui-input{line-height: 38px;}
+.layui-table-sort{width: 20px;margin-left: 0;}
+.layui-nav .layui-nav-more{right: auto;}
+
+.between input{width: 46% !important;display: inline-block;}
+.layui-form-mid{padding: 0!important; }
+input[data-toggle="city-picker"] { height: 37px; }
+.fieldlist .layui-btn i{
+    line-height: 22px;
+}
+.img-sm {
+    max-width: 100px;
+    max-height: 25px;
+}
+/*#app-form .layui-form-item:not(.text-center) {
+    display: flex;
+    align-items: center;
+}
+#app-form .layui-form-item:not(.text-center):has(textarea) {
+    align-items: start;
+}
+#app-form .layui-form-label {
+    float: none;
+    width: auto !important;
+    min-width: 100px;
+    flex: 0 0 auto;
+    white-space: nowrap;
+    overflow: visible;
+    text-overflow: clip;
+}
+#app-form .layui-input-block {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: auto;
+    margin-left: 0 !important;
+}*/
+
+
+/**
+ * 上传字段预览行换行处理（含旧浏览器兼容）。
+ *
+ * 上面 568 行起的 flex 布局会把上传 JS 生成的预览容器
+ * <ul class="layui-input-block layuimini-upload-show"> 当成第三个 flex item
+ * 横排到输入框同一行（flex 下 float/clear 均失效）。
+ *
+ * 默认兜底（不支持 :has() 的旧浏览器也生效）：给表单项开启换行，并让预览容器
+ * 整体占满一行、左缩进到标签 min-width(100px) 处，近似对齐输入框左边缘。
+ * 支持 :has() 的现代浏览器再用「标签列 auto + 内容列 1fr」的两列 grid 精确对齐，
+ * 并把预览行固定在第 2 列、重置兜底里的宽度与缩进。
+ */
+/*#app-form .layui-form-item {
+    flex-wrap: wrap;
+}
+#app-form .layuimini-upload-show {
+    flex: 0 0 auto;
+    width: calc(100% - 100px);
+    margin-left: 100px;
+}
+@supports selector(:has(*)) {
+    #app-form .layui-form-item:has(.layuimini-upload) {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        align-items: center;
+    }
+    #app-form .layui-form-item:has(.layuimini-upload) .layuimini-upload-show {
+        grid-column: 2;
+        width: auto;
+        margin-left: 0;
+    }
+}*/
+.layui-form-pane .layui-form-label{
+    height:auto;
+    /* 与右侧 38px 输入框等高：layui 原规则带 1px 边框凑够 38px，这里去掉边框后
+       靠 min-height + 上下 9px 内边距补齐，文字仍与输入框垂直居中；
+       标签换行时随内容自动撑高 */
+    min-height:38px;
+    padding:9px 15px;
+    border-style: none;
+    /*background-color:#fafafa;*/
+     overflow:auto;
+     white-space:wrap;
+}
+.layui-form-item .layui-rate .layui-inline{margin-bottom:0;margin-left: 5px;}
+
+/* ==========================================================================
+ * 现代主题覆盖层
+ * --------------------------------------------------------------------------
+ * 目的：在不改动第三方库（layui / layuimini）源码的前提下，覆盖默认外观，
+ *       并补一套窄屏（≤768px）规则，让后台在手机上可用。
+ *
+ * 三条约定：
+ * 1. 本段全部是“覆盖式”规则，删除 BEGIN～END 之间内容即回到原始外观；
+ *    删除后需执行 php think min -r css 重压 public.min.css 才生效。
+ * 2. 选择器统一加 body 前缀提高优先级：public.min.css 在页面里先于
+ *    layuimini.css / themes/default.css 加载，同优先级会被后者盖掉。
+ * 3. 不改表格单元格高度：layui 固定列高度按单元格高度推算，改高度会错位。
+ *
+ * 兼容口径：layui-v2.9 内含 ES6 语法，IE 内核无法解析（后台在 IE 里本来就
+ *           打不开），故本段不写 IE 降级，旧内核看到的是原样页面。
+ * ========================================================================== */
+
+/* ---------------------------------------------------------- 1. 基础排版 */
+body {
+    background-color: #f4f6f9;
+    color: #333d4b;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+body .layui-layout-admin .layui-body {
+    background-color: #f4f6f9;
+}
+
+/* ------------------------------------------------- 2. 框架骨架：头部 / 标识 */
+body .layui-layout-admin .layui-header {
+    border-bottom: 1px solid #eef1f6;
+    box-shadow: 0 1px 4px rgba(16, 24, 40, .04);
+}
+
+/* 左上角站点标识：去掉纯黑块，改成品牌渐变 */
+body .layui-layout-admin .layuimini-logo {
+    background: linear-gradient(135deg, #1878cf 0%, #2f8ff5 100%) !important;
+    color: #ffffff;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: .5px;
+}
+
+/* 头部图标按钮：加大点击区域，弱化边框感 */
+body .layui-layout-admin .layui-header .layui-nav-item > a {
+    transition: background-color .2s;
+}
+
+/* ------------------------------------------------------ 2. 框架骨架：侧边菜单 */
+body .layui-side.layui-bg-black,
+body .layui-side.layui-bg-black > .layuimini-menu-left > ul,
+body .layuimini-menu-left-zoom > ul {
+    background-color: #1f2a37 !important;
+}
+
+body .layuimini-menu-left .layui-nav-itemed > .layui-nav-child {
+    background-color: #18212c !important;
+}
+
+/* 选中项整行铺色（不做胶囊）：dd 与内部 a 同色，圆角和外边距全部归零，底色顶到菜单边 */
+body .layuimini-menu-left .layui-nav-tree .layui-this,
+body .layuimini-menu-left .layui-nav-tree .layui-this > a,
+body .layuimini-menu-left .layui-nav-tree .layui-nav-child dd.layui-this,
+body .layuimini-menu-left .layui-nav-tree .layui-nav-child dd.layui-this > a {
+    background: #1878cf !important;
+    border-radius: 0 !important;
+    margin: 0 !important;
+    color: #ffffff !important;
+}
+
+/* ------------------------------------------------------ 2. 框架骨架：多标签栏 */
+body .layuimini-tab .layui-tab-title {
+    border: 0 !important;
+    border-bottom: 1px solid #eef1f6 !important;
+}
+
+body .layuimini-tab .layui-tab-title li {
+    border-right: 0 !important;
+    color: #6b7280;
+    padding: 0 14px;
+}
+
+body .layuimini-tab .layui-tab-title .layui-this {
+    background-color: #f2f7ff;
+    color: #1878cf;
+}
+
+body .layuimini-tab .layui-tab-title .layui-this span {
+    color: #1878cf !important;
+}
+
+/* --------------------------------------------------- 3. 内容区与卡片容器 */
+body .layuimini-container {
+    padding: 16px 16px 0;
+    margin-right: 0;
+}
+
+body .layuimini-main {
+    padding: 18px;
+    background-color: #ffffff;
+    border: 1px solid #eef1f6;
+    border-radius: 10px;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 1px 3px rgba(16, 24, 40, .06);
+}
+
+/* 少数页面用 .admin-main 作外层（账号管理、个人资料、建模等），一并给卡片外观 */
+body .admin-main {
+    margin: 16px 16px 16px;
+    padding: 16px 18px 18px;
+    background-color: #ffffff;
+    border: 1px solid #eef1f6;
+    border-radius: 10px;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 1px 3px rgba(16, 24, 40, .06);
+}
+
+/* 区块标题（fieldset 图例） */
+body .layui-elem-field.layui-field-title {
+    border-color: #eef1f6;
+}
+
+body .layui-elem-field.layui-field-title legend {
+    padding: 0 12px 0 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: #1f2d3d;
+}
+
+/* -------------------------------------------------------------- 4. 表格 */
+/* 两种内容容器：多数页面用 .layuimini-container，账号管理 / 建模等页面用 .admin-main */
+body .layuimini-container .layui-table-header,
+body .admin-main .layui-table-header,
+body .layuimini-container .layui-table-header th,
+body .admin-main .layui-table-header th {
+    background-color: #f7f9fc;
+}
+
+body .layuimini-container .layui-table-header .layui-table-cell,
+body .admin-main .layui-table-header .layui-table-cell {
+    color: #5b6474;
+    font-weight: 600;
+}
+
+body .layuimini-container .layui-table td,
+body .admin-main .layui-table td {
+    border-color: #eef1f6;
+}
+
+body .layuimini-container .layui-table tbody tr:hover,
+body .admin-main .layui-table tbody tr:hover,
+body .layuimini-container .layui-table-hover,
+body .admin-main .layui-table-hover {
+    background-color: #f5f9ff !important;
+}
+
+body .layuimini-container .layui-table[lay-even] tr:nth-child(even),
+body .admin-main .layui-table[lay-even] tr:nth-child(even) {
+    background-color: #fafbfd;
+}
+
+/* 表格工具条与分页区留白，避免按钮贴着边框 */
+body .layuimini-container .layui-table-tool {
+    padding: 10px 0;
+}
+
+body .layuimini-container .layui-table-page {
+    padding: 14px 0 4px;
+}
+
+/* -------------------------------------------------------------- 5. 按钮 */
+body .layuimini-container .layui-btn,
+body .admin-main .layui-btn,
+body .layui-layer-easy .layui-btn {
+    border-radius: 6px;
+}
+
+/* 按钮文字垂直居中：中文字形墨迹在字体框里天然偏低（12px 字实测距顶 7px、距底 4px），
+   行高按「高度 - 4px」写，等于把字往上提 2px；各档按钮高度见 layui.css */
+body .layuimini-container .layui-btn,
+body .admin-main .layui-btn,
+body .layui-layer-easy .layui-btn {
+    line-height: 34px;
+}
+
+body .layuimini-container .layui-btn-sm,
+body .admin-main .layui-btn-sm,
+body .layui-layer-easy .layui-btn-sm {
+    line-height: 26px;
+}
+
+body .layuimini-container .layui-btn-xs,
+body .admin-main .layui-btn-xs,
+body .layui-layer-easy .layui-btn-xs {
+    line-height: 18px;
+}
+
+body .layuimini-container .layui-btn-lg,
+body .admin-main .layui-btn-lg,
+body .layui-layer-easy .layui-btn-lg {
+    line-height: 40px;
+}
+
+body .layuimini-container .layui-btn-primary {
+    border-color: #dfe4ec;
+    color: #4b5563;
+}
+
+body .layuimini-container .layui-btn-primary:hover {
+    border-color: #1878cf;
+    color: #1878cf;
+}
+
+body .layuimini-container .layui-btn-normal {
+    background-color: #1878cf;
+}
+
+body .layuimini-container .layuimini-btn-primary {
+    background-color: #1878cf;
+    border-radius: 6px;
+}
+
+/* ---------------------------------------------------------- 6. 表单控件 */
+body .layuimini-container .layui-input,
+body .layuimini-container .layui-textarea,
+body .layui-layer-easy .layui-input,
+body .layui-layer-easy .layui-textarea {
+    border-color: #dfe4ec;
+    color: #333d4b;
+}
+
+body .layuimini-container .layui-input:focus,
+body .layuimini-container .layui-textarea:focus,
+body .layui-layer-easy .layui-input:focus,
+body .layui-layer-easy .layui-textarea:focus {
+    border-color: #1878cf !important;
+    box-shadow: 0 0 0 3px rgba(24, 120, 207, .12);
+}
+
+body .layuimini-container .layui-form-label,
+body .admin-main .layui-form-label {
+    color: #5b6474;
+}
+
+/* 上传行：按钮原本绝对定位压在输入框右侧，两边圆角 + 高度差会露出一道白缝；
+   改成同一行等高铺排，输入框右侧改直角与按钮拼齐，按钮左移 1px 盖住输入框右边线 */
+body .layuimini-upload {
+    display: flex;
+    align-items: flex-start;
+}
+
+body .layuimini-upload .layui-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+body .layuimini-upload .layuimini-upload-btn {
+    position: static;
+    display: flex;
+    flex: 0 0 auto;
+    margin-left: -1px;
+    background: none;
+}
+
+body .layuimini-upload .layuimini-upload-btn > span {
+    display: flex;
+}
+
+body .layuimini-upload .layuimini-upload-btn .layui-btn {
+    height: 38px;
+    line-height: 34px;
+    border-radius: 0;
+}
+
+body .layuimini-upload .layuimini-upload-btn .layui-btn:last-child {
+    border-radius: 0 6px 6px 0;
+}
+
+/* 下拉面板：圆角 + 阴影 */
+body .layui-form-select dl {
+    border-radius: 8px;
+    border-color: #eef1f6;
+    box-shadow: 0 6px 20px rgba(16, 24, 40, .12);
+    overflow: hidden;
+}
+
+body .layui-form-select dl dd.layui-this {
+    color: #1878cf;
+}
+
+/* 必填星号统一为柔和的橙红，避免与错误提示红撞色 */
+body .layui-form .required:after {
+    color: #f56c6c;
+}
+
+/* ------------------------------------------------------------ 7. 搜索区 */
+body .layuimini-container .table-search-fieldset {
+    padding: 12px 16px 4px;
+    background-color: #fbfcfe;
+    border: 1px solid #eef1f6;
+    border-radius: 8px;
+    color: #5b6474;
+}
+
+body .layuimini-container .table-search-fieldset .layui-form-item {
+    margin-bottom: 12px;
+}
+
+/* -------------------------------------------------------------- 8. 弹层 */
+body .layui-layer-easy .layui-layer-title {
+    background: #263445 !important;
+    border-radius: 8px 8px 0 0;
+    font-weight: 600;
+    letter-spacing: .5px;
+}
+
+/* 弹层底部按钮：layer.config({skin:'layui-layer-easy'}) 在 easy-admin.js 里是注释掉的，
+   实际弹层只有 .layui-layer，所以按钮这些规则必须挂在 .layui-layer 上才生效 */
+body .layui-layer .layui-layer-btn {
+    background: #f7f9fc;
+}
+
+body .layui-layer .layui-layer-btn a {
+    border-radius: 6px;
+    line-height: 26px;
+}
+
+body .layui-layer .layui-layer-btn .layui-layer-btn0 {
+    background-color: #1878cf;
+    border-color: #1878cf;
+}
+
+/* ==========================================================================
+ * 9. 窄屏（≤768px）：手机上能看、能点
+ * --------------------------------------------------------------------------
+ * 取舍：手机屏宽有限，表单标签移到控件上方、输入框高度放大到 42px（手指好点，
+ *       也避免苹果手机聚焦时自动放大页面）；列表表格不重排，只压缩字号内边距，
+ *       保留 layui 自带的横向滚动。
+ * ========================================================================== */
+@media screen and (max-width: 768px) {
+    /* 内容留白收紧，把宽度还给内容 */
+    body .layuimini-container {
+        padding: 10px 10px 0;
+    }
+
+    body .layuimini-main {
+        padding: 12px;
+        border-radius: 8px;
+    }
+
+    body .admin-main {
+        margin: 10px;
+        padding: 12px;
+        border-radius: 8px;
+    }
+
+    /* 表单：标签移到控件上方、整行铺开 */
+    body .layuimini-container .layui-form-label,
+    body .admin-main .layui-form-label,
+    body .layui-layer-easy .layui-form-label {
+        float: none;
+        display: block;
+        width: auto !important;
+        /* 桌面端为对齐 38px 输入框设的 min-height 在标签独占一行时不需要，
+           否则标签下方会多出一段空白 */
+        min-height: 0;
+        padding: 0 0 6px;
+        line-height: 22px;
+        text-align: left;
+    }
+
+    body .layuimini-container .layui-input-block,
+    body .admin-main .layui-input-block,
+    body .layui-layer-easy .layui-input-block {
+        margin-left: 0 !important;
+    }
+
+    /* 触点放大：输入框 42px；正文 15px 避免手机聚焦缩放 */
+    body .layuimini-container .layui-input,
+    body .admin-main .layui-input,
+    body .layui-layer-easy .layui-input {
+        height: 42px !important;
+        line-height: 42px !important;
+        font-size: 15px;
+    }
+
+    /* 列表页脚「到第 N 页」的跳页输入框：左右是 26px 高的小控件，
+       不能跟着表单一起放大到 42px，否则会比同一排的页码和按钮高出一截 */
+    body .layuimini-container .layui-laypage input,
+    body .admin-main .layui-laypage input,
+    body .layui-layer-easy .layui-laypage input {
+        height: 26px !important;
+        line-height: 26px !important;
+        font-size: inherit;
+        padding: 0 3px;
+    }
+
+    body .layuimini-container .layui-textarea,
+    body .admin-main .layui-textarea,
+    body .layui-layer-easy .layui-textarea {
+        height: auto;
+        min-height: 84px;
+        line-height: 24px !important;
+        padding: 10px 12px;
+        font-size: 15px;
+    }
+
+    /* 一行多列（.layui-inline）在小屏改为整行，避免挤成一条缝 */
+    body .layuimini-container .layui-form-item .layui-inline,
+    body .layuimini-container .table-search-fieldset .layui-inline {
+        display: block;
+        margin: 0 0 10px !important;
+    }
+
+    body .layuimini-container .layui-form-item .layui-inline .layui-input {
+        width: 100% !important;
+        box-sizing: border-box;
+    }
+
+    /* 区间筛选（.between）在小屏改为上下两行，不再各占 46% */
+    body .layuimini-container .between input {
+        width: 100% !important;
+        display: block;
+    }
+
+    /* selectPage 多选容器在上方写死了 38px 高度，随输入框一起放大，避免内部溢出 */
+    body div.sp_container_combo {
+        height: 44px !important;
+    }
+
+    /* 按钮：除表格内的小号按钮外，统一放大到 38px，便于手指点击 */
+    body .layuimini-container .layui-btn:not(.layui-btn-xs),
+    body .admin-main .layui-btn:not(.layui-btn-xs),
+    body .layui-layer-easy .layui-btn:not(.layui-btn-xs) {
+        min-height: 38px;
+        line-height: 34px;
+        padding: 0 16px;
+        font-size: 14px;
+    }
+
+    /* 上传按钮跟随 42px 输入框一起放大，保持等高无缝 */
+    body .layuimini-upload .layuimini-upload-btn .layui-btn {
+        height: 42px;
+        min-height: 42px;
+        line-height: 38px;
+    }
+
+    /* 表格：字号与内边距压缩，尽量多放几列；横向滚动交给 layui 自身 */
+    body .layuimini-container .layui-table-cell {
+        padding: 0 8px;
+        font-size: 13px;
+    }
+
+    body .layuimini-container .layui-table-tool {
+        padding: 8px 0;
+    }
+
+    /* 表格内操作按钮之间留出间距，降低误触 */
+    body .layuimini-container .layui-table-cell .layui-btn + .layui-btn {
+        margin-left: 4px;
+    }
+
+    /* ==========================================================
+     * 列表卡片化：一行变一张名片
+     * ----------------------------------------------------------
+     * 为什么窄屏才做：桌面列宽够用，卡片反而降低一屏信息量。
+     * 结构：首格当标题（左侧首字方块 + 大字），其余为「标签：值」一行一项，
+     *      操作按钮沉到卡片右下，勾选框 / 单选圈浮在右上角。
+     * 标记来源：table-card.js 写入的 data-label / data-empty /
+     *          data-card-title / data-card-check / data-card-action；
+     *          脚本没跑时降级为只显示值，卡片照样能用。
+     * ========================================================== */
+    /* 表头与固定列克隆层让位：右固定层只是操作列的副本，留着会重复显示 */
+    body .layui-table-view .layui-table-header,
+    body .layui-table-view .layui-table-fixed {
+        display: none !important;
+    }
+
+    body .layui-table-view {
+        border: 0 !important;
+        background-color: transparent !important;
+    }
+
+    /* 滚动容器改自动高度：否则卡片被裁在 JS 算出的高里，最后一截点不到 */
+    body .layui-table-view .layui-table-main {
+        width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+        border: 0 !important;
+    }
+
+    body .layui-table-view .layui-table-main > table,
+    body .layui-table-view .layui-table-main > table > tbody {
+        display: block !important;
+        width: 100% !important;
+        min-width: 0 !important;
+    }
+
+    /* 卡片本体 */
+    body .layui-table-view .layui-table-main tbody > tr {
+        position: relative;
+        display: block !important;
+        margin: 0 0 12px;
+        padding: 12px 14px;
+        background-color: #ffffff !important;
+        border: 1px solid #edf0f5;
+        border-radius: 12px;
+        box-shadow: 0 1px 3px rgba(16, 24, 40, .05);
+    }
+
+    /* 一行一项：标签（灰）与值（深）同一行，标签宽度跟着文字走。
+       和客户列表卡片（ea.booksTemplet 生成的「客户名称：张三」）一个阅读节奏，
+       长表头（如「客户来源：1电话 2微信 3上门」）也不会再被截成省略号 */
+    body .layui-table-view .layui-table-main tbody > tr > td {
+        display: flex !important;
+        align-items: baseline;
+        width: auto !important;
+        min-width: 0 !important;
+        padding: 3px 0 !important;
+        border: 0 !important;
+        background-color: transparent !important;
+    }
+
+    body .layui-table-view .layui-table-main tbody > tr > td::before {
+        content: attr(data-label) "：";
+        flex: 0 0 auto;
+        padding-right: 2px;
+        color: #98a1b0;
+        font-size: 13px;
+        line-height: 24px;
+        white-space: nowrap;
+    }
+
+    /* 无表头文案的格子不占标签位 */
+    body .layui-table-view .layui-table-main tbody > tr > td[data-label=""]::before {
+        display: none;
+    }
+
+    /* 标题格：左侧首字方块 + 大字，底下一条浅分隔线；右侧给勾选框留位 */
+    body .layui-table-view .layui-table-main tbody > tr > td[data-card-title="1"] {
+        display: flex !important;
+        align-items: center;
+        padding: 0 26px 10px 0 !important;
+        margin-bottom: 8px;
+        border-bottom: 1px solid #f2f5fa !important;
+    }
+
+    body .layui-table-view .layui-table-main tbody > tr > td[data-card-title="1"]::before {
+        content: attr(data-card-initial);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 34px;
+        width: 34px;
+        height: 34px;
+        margin-right: 10px;
+        border-radius: 10px;
+        background-color: #1878cf;
+        color: #ffffff;
+        font-size: 15px;
+        line-height: 34px;
+        text-align: center;
+        overflow: hidden;
+    }
+
+    body .layui-table-view .layui-table-main tbody > tr > td[data-card-title="1"] .layui-table-cell {
+        flex: 1 1 auto;
+        min-width: 0;
+        /* 右上角留给勾选框 / 单选圈，标题太长也不会跑到圈下面
+           （通用卡片规则把所有格子的 padding 写成 0!important，这里必须同样加权重） */
+        padding-right: 34px !important;
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 24px;
+        color: #1f2a3d;
+    }
+
+    /* 勾选框与单选圈浮在卡片右上角 */
+    body .layui-table-view .layui-table-main tbody > tr > td[data-card-check="1"] {
+        position: absolute;
+        top: 12px;
+        right: 14px;
+        /* 标题格里的 .layui-table-cell 是相对定位，会盖住绝对定位的勾选格；
+           抬一层 z-index，圈才点得中 */
+        z-index: 2;
+        padding: 0 !important;
+    }
+
+    body .layui-table-view .layui-table-main tbody > tr > td[data-card-check="1"] .layui-table-cell {
+        flex: 0 0 auto;
+        height: 20px;
+        line-height: 20px;
+        text-align: right;
+    }
+
+    /* layui 在表格内把单选圈的 line-height 归零（`.layui-table-view .layui-form-radio`），
+       圈只剩一个没有高度的字形：看着在、手指点下去却落在下面的格子上。
+       卡片里给回 20px 行高，再用负外边距把可点范围向左撑到 26×32 */
+    body .layui-table-view .layui-table-main tbody > tr > td[data-card-check="1"] .layui-form-radio {
+        height: 20px;
+        line-height: 20px;
+        padding: 6px 0 6px 6px;
+        margin: -6px 0 -6px -6px;
+        box-sizing: content-box;
+    }
+
+    /* 操作按钮沉到卡片右下，与字段之间加一条分隔线 */
+    body .layui-table-view .layui-table-main tbody > tr > td[data-card-action="1"] {
+        display: flex !important;
+        justify-content: flex-end;
+        border-top: 1px solid #f2f5fa !important;
+    }
+
+    body .layui-table-view .layui-table-main tbody > tr > td[data-card-action="1"]::before {
+        display: none;
+    }
+
+    body .layui-table-view .layui-table-main tbody > tr > td[data-card-action="1"] .layui-table-cell {
+        flex: 1 1 auto;
+        min-width: 0;
+        line-height: 22px;
+        text-align: right;
+    }
+
+    /* 卡片里的操作按钮放大一档（22 → 30px 高），手机上点得准；
+       行高仍按「高度 − 4px」写，文字不会偏下 */
+    body .layui-table-view .layui-table-main tbody > tr > td[data-card-action="1"] .layui-btn {
+        height: 30px;
+        line-height: 26px;
+        padding: 0 14px;
+        font-size: 13px;
+        margin-top:8px;
+    }
+
+    /* 自增主键（表头就是 ID）在手机上不占行 */
+    body .layui-table-view .layui-table-main tbody > tr > td[data-card-hide="1"] {
+        display: none !important;
+    }
+
+    /* 空值行整行隐掉（table-card.js 打的标记），否则卡片里全是有标签没内容 */
+    body .layui-table-view .layui-table-main tbody > tr > td[data-empty="1"] {
+        display: none !important;
+    }
+
+    body .layui-table-view .layui-table-main tbody > tr > td .layui-table-cell {
+        flex: 1 1 auto;
+        min-width: 0;
+        height: auto !important;
+        padding: 0 !important;
+        line-height: 24px;
+        font-size: 14px;
+        color: #2b3648;
+        white-space: normal;
+        overflow: visible;
+        text-overflow: clip;
+    }
+
+    /* 卡片里的开关 / 图片保持原尺寸，不跟着行高拉伸 */
+    body .layui-table-view .layui-table-main tbody > tr > td .layui-table-cell img {
+        max-width: 100%;
+        max-height: 80px;
+    }
+
+    /* 弹层：编辑页铺满全屏，手机上不再只有半屏可用（msg / alert 不受影响） */
+    body .layui-layer.layui-layer-page,
+    body .layui-layer.layui-layer-iframe {
+        top: 0 !important;
+        left: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        height: 100% !important;
+        margin: 0 !important;
+        box-sizing: border-box;
+        border-radius: 0;
+    }
+
+    /* iframe 弹层要先把内容区撑满，再让 iframe 撑满内容区。
+       只写 iframe{height:100%} 不行：.layui-layer-content 高度是 auto，
+       百分比解析不出来，iframe 会掉回浏览器默认的 150px，
+       弹层里就只剩顶上一条、右边多一条滚动条 */
+    body .layui-layer.layui-layer-iframe {
+        display: flex;
+        flex-direction: column;
+    }
+
+    body .layui-layer.layui-layer-iframe .layui-layer-title {
+        flex: 0 0 auto;
+        border-radius: 0;
+    }
+
+    body .layui-layer.layui-layer-iframe .layui-layer-content {
+        flex: 1 1 auto;
+        min-height: 0;
+    }
+
+    body .layui-layer.layui-layer-iframe .layui-layer-content iframe {
+        height: 100% !important;
+    }
+
+    body .layui-layer.layui-layer-page .layui-layer-title {
+        border-radius: 0;
+    }
+
+    /* 弹窗选表格（tableSelect）：卡片化后一行就是一张名片，两条数据就能顶出屏幕，
+       手指划不动、分页也点不到。窄屏改成从屏幕底部升起的面板：
+       最高占 72% 屏高、内部上下滑，搜索栏与分页条吸在两端不跟着滚 */
+    body .tableSelect {
+        position: fixed !important;
+        left: 8px !important;
+        right: 8px !important;
+        top: auto !important;
+        bottom: 0 !important;
+        width: auto !important;
+        /* 入场动画的位移与自带的 5px 外边距会把底边顶出屏幕，分页条被裁掉 */
+        margin: 0 !important;
+        transform: none !important;
+        max-height: 72vh;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        border-radius: 12px 12px 0 0;
+    }
+
+    body .tableSelect .tableSelectBar {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        padding: 4px 0 8px;
+        background-color: #fff;
+    }
+
+    body .tableSelect .layui-table-page {
+        position: sticky;
+        bottom: 0;
+        z-index: 2;
+        background-color: #fff;
+    }
+}
+
+/* ============================================ 10. 超窄屏（≤480px）微调 */
+@media screen and (max-width: 480px) {
+    body .layuimini-container .layui-table-cell {
+        padding: 0 6px;
+        font-size: 12px;
+    }
+
+    body .layuimini-container .layui-btn {
+        font-size: 12px;
+    }
+}
+/* ====================== 现代主题覆盖层 END ====================== */
+
