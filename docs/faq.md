@@ -73,19 +73,21 @@
 **根因**：[config/view.php:5](../config/view.php#L5)
 
 ```php
-define('__MY_PUBLIC__', defined('IS_ROOT_ACCESS') ? '/public' : '');
+define('__MY_PUBLIC__', defined('IS_ROOT_ACCESS') && IS_ROOT_ACCESS ? '/public' : '');
 ```
 
-而 `IS_ROOT_ACCESS` 的定义情况是：
+所有入口都会定义 `IS_ROOT_ACCESS`，区别只在值：
 
-| 入口 | 是否定义 | 结果 `__MY_PUBLIC__` |
+| 入口 | `IS_ROOT_ACCESS` | 结果 `__MY_PUBLIC__` |
 |---|---|---|
 | 根目录 `index.php` / `admin.php` / `api.php` / `install.php` | `define(..., true)` | `/public` |
-| `public/api.php` | `define(..., false)` | `/public`（`defined()` 只看**是否定义过**，与值无关） |
-| `public/admin.php`、`public/index.php`、`public/install.php` | **不定义** | `''` |
+| `public/index.php` / `admin.php` / `api.php` / `install.php` | `define(..., false)` | `''` |
 
 所以：**站点根指 `public/` 时前缀为空**（正确），**指到项目根时前缀是 `/public`**。
 两种部署各自自洽，混用（例如根指 `public/` 却用根入口的 URL 形态）就会出现资源 404。
+
+旧写法 `defined('IS_ROOT_ACCESS') ? ...` 只判「有没有定义」，而 `public/` 下入口把它定义为 `false`
+也会拼出 `/public` 前缀，导致 CSS/JS 全 404；2026-12-03 已改为同时判值。
 详见 [静态资源配置](config/static.md)。
 
 ### 1.5 建表/建模到底写不写 `ymwl_` 前缀

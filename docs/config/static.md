@@ -27,13 +27,15 @@ public/
 [config/view.php:5](../../config/view.php#L5)：
 
 ```php
-define('__MY_PUBLIC__', defined('IS_ROOT_ACCESS') ? '/public' : '');
+define('__MY_PUBLIC__', defined('IS_ROOT_ACCESS') && IS_ROOT_ACCESS ? '/public' : '');
 ```
 
-| 入口 | 是否定义 `IS_ROOT_ACCESS` | `__MY_PUBLIC__` | 静态资源实际路径 |
+不只判「有没有定义」，还要判值——所有入口都会定义这个常量，区别只在值：
+
+| 入口 | `IS_ROOT_ACCESS` | `__MY_PUBLIC__` | 静态资源实际路径 |
 |---|---|---|---|
-| `public/admin.php`、`public/index.php`、`public/api.php` | 否 | `''` | `/static/...` |
-| 根目录 `admin.php`、`index.php`（开发直连） | 是 | `/public` | `/public/static/...` |
+| `public/admin.php`、`public/index.php`、`public/api.php`、`public/install.php` | `false` | `''` | `/static/...` |
+| 根目录 `admin.php`、`index.php`、`api.php`、`install.php`（开发直连） | `true` | `/public` | `/public/static/...` |
 
 模板里**一律写 `__MY_PUBLIC__/static/...`**，不要写死 `/static` 或 `/public/static`，否则换入口就 404。
 其它可用替换常量（同文件 `tpl_replace_string`）：`__ADMIN__`、`__LAYUI__`、`__HOME__`、`__MOBILE__`。
