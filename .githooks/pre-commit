@@ -1,0 +1,51 @@
+#!/bin/sh
+# ============================================================
+# 提交前密钥守卫（随仓库分发，启用方式见 AGENTS.md 第 2 节第 6 条）
+#
+# 做两件事：
+#   1) 插件配置文件 addons/*/config.php 里的密钥字段：
+#      把「提交进仓库的那一份」清成空串，工作区文件保持原样，
+#      本地功能不受影响，仓库永远不会带密钥。
+#   2) 其他被提交的文件里出现 sk- 或 Bearer 长串：直接拒绝提交。
+#
+# 只检查暂存区（真正要提交的内容），不碰工作区。
+# ============================================================
+
+staged=$(git diff --cached --name-only --diff-filter=ACMR)
+[ -z "$staged" ] && exit 0
+
+blocked=0
+
+for f in $staged; do
+    case "$f" in
+        addons/*/config.php)
+            tmpf=$(mktemp)
+            git show ":$f" > "$tmpf"
+            if grep -qE "sk-[A-Za-z0-9]{16,}" "$tmpf"; then
+                sed -E -i "s/(['\"]value['\"]\s*=>\s*)'(sk-[A-Za-z0-9]+)'/\1''/g" "$tmpf"
+                if grep -qE "sk-[A-Za-z0-9]{16,}" "$tmpf"; then
+                    echo "[secret-guard] $f: 检出密钥但无法自动清空（字段结构不标准），提交已拒绝。"
+                    blocked=1
+                else
+                    blob=$(git hash-object -w "$tmpf")
+                    git update-index --cacheinfo "100644,$blob,$f"
+                    echo "[secret-guard] $f: 本次提交中的密钥已置空（本地文件未改动）。"
+                fi
+            fi
+            rm -f "$tmpf"
+            ;;
+        *)
+            if git show ":$f" 2>/dev/null | grep -qE "sk-[A-Za-z0-9]{16,}|Bearer [A-Za-z0-9._-]{24,}"; then
+                echo "[secret-guard] $f: 疑似含密钥，提交已拒绝。"
+                blocked=1
+            fi
+            ;;
+    esac
+done
+
+if [ "$blocked" -ne 0 ]; then
+    echo "[secret-guard] 请清除上述文件中的密钥后重新提交；密钥一律不进仓库。"
+    exit 1
+fi
+
+exit 0

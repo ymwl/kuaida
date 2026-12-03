@@ -11,7 +11,7 @@
 | 项目约定 | 本文件 + [AGENTS.md](AGENTS.md) |
 | AI 协作 | [AGENTS.md](AGENTS.md)（原指向 `.ai/guidelines/` 与 `.dsh/skills/` 的引用已于 2026-11-10 整体移除：这两个目录不随源码副本保留，开发约定与工作流程统一以本文件 + `docs/` 手册为准） |
 | 维护规则 | 代码或配置变更必须同步本手册；事实以源码为准；新增内容按模块追加，不另起散落文档 |
-| 最后更新 | 2026-12-02 |
+| 最后更新 | 2026-12-03 |
 
 <a id="toc"></a>
 ## 目录
@@ -813,8 +813,11 @@ php think doc:check -p docs/addons -p WIKI.md   # 限定范围，可重复
 1. **不改表格单元格高度**。layui 的固定列（左侧固定、右侧操作列）按单元格高度推算偏移，
    用 CSS 改 `.layui-table-cell` 高度会让固定列错位。要“表格更松”只能改内边距与边框颜色，
    或接受重排（见下文手机端列表卡片化）。
-2. **不改 `config/version.php`**。该文件注释明确写着会影响自动升级；指纹在
-   `APP_DEBUG=1` 时由 `time()` 生成（自动失效缓存），生产环境是固定值，随发版流程走。
+2. **`config/version.php` 只按发版流程改，不要手改**。框架本体的功能或行为有变化时，
+   由维护者随同一次提交递增 `version` 并把 `build` 更新为当次完成时间（`Y-m-d H:i:s`，
+   取服务器时间）；纯文档、纯注释、插件内部改动不动。`no` / `id` / `name` 三个标识不动——
+   `no` 与 `build` 会随升级请求上报云端（`app/admin/controller/Cloud.php`），客户站不要手改。
+   指纹在 `APP_DEBUG=1` 时由 `time()` 生成（自动失效缓存），生产环境取该版本号。
 
 ### 产物重压
 
@@ -833,9 +836,9 @@ php think doc:check -p docs/addons -p WIKI.md   # 限定范围，可重复
 
 样式地址的指纹除了版本号，还带上产物的文件修改时间
 （[layout/default.html](app/admin/view/layout/default.html)、[index/index.html](app/admin/view/index/index.html) 两处）。
-**为什么要带**：生产环境 `APP_DEBUG=0` 时 `$config.VERSION` 是固定的 `0.0.2`，重压产物后地址不变，
-浏览器一直用旧缓存——改完样式还得逐个教用户 Ctrl+F5，手机上更指望不上。
-带上 `filemtime` 后，重压一次地址就变，普通刷新即可拿到新版；`config/version.php` 仍不动。
+**为什么要带**：生产环境 `APP_DEBUG=0` 时 `$config.VERSION` 取版本号，只有发版才变——改样式通常不升版本，
+重压产物后地址不变，浏览器一直用旧缓存，改完还得逐个教用户 Ctrl+F5，手机上更指望不上。
+带上 `filemtime` 后，重压一次地址就变，普通刷新即可拿到新版，不必为了刷缓存去动 `config/version.php`。
 
 ### 手机端适配口径
 
@@ -907,6 +910,9 @@ php think doc:check -p docs/addons -p WIKI.md   # 限定范围，可重复
 
 | 日期 | 变更 |
 |---|---|
+| 2026-12-03 | **AGENTS.md 拆为公开版与内部版，内部细则不再随仓库分发**（改写根目录 `AGENTS.md` 113 → 99 行；新增 `AGENTS.internal.md` 并加入 `.gitignore`；无代码与表结构变更）。**为什么**：公开仓库的 `AGENTS.md` 会被 Qoder / Cursor / Windsurf 这类工具自动加载，外部克隆者与客户站的 AI 会把它当本站规则执行——其中两条会真出事：① 「框架改了就递增 version / build」会让客户站把 `build` 改到比云端最新包还新，升级时被判定「已是最新」而拿不到修复包；② 原文「`think8-addons`、`think8-mcp` 走 `E:\web` 源码仓」在别人机器上不存在，AI 会转而直接改 `vendor/`，改动在下一次依赖重装或整包升级时被覆盖，且与官方升级冲突。**怎么拆**：公开版只留所有使用者都成立的约束（项目事实、通用红线、先读后改、顺着调用链读码、权威源、两段式写操作、排障顺序、交付标准）；内部版收走自有依赖包源码仓流程、版本号维护、暂存区密钥扫描与钩子、MCP 工具名与备份细则、文档维护纪律与牵连面分级、范围外报告五要素、仓库与发布口径。公开版开头写明「本机若存在 `AGENTS.internal.md` 先读它并以它为准」，外部没有该文件则忽略，不影响阅读。**引用核对**：本文第 731 行引用的「范围外发现」与第 775 行引用的「引用插件产物文件时不给路径链接」在公开版仍保留，无坏链接。**与上一行的关系**：上一行所述「`AGENTS.md` 新增 3.6 节」自本次起已移入 `AGENTS.internal.md` 第 2 节，公开版不再包含版本号规则。**代价与边界**：内部版是有意不入库的本机文件，换机、重装或项目目录丢失后不会自动恢复，需自行备份（建议同步到私有仓库）；新增规则按「是否依赖本机内部环境」判归属，同一规则只写一份。**验证**：`php think doc:check` 扫 54 个文件，链接失效 0 / 行号越界 0 / 锚点缺失 0 / 插件产物提示 0，易变断言提示 21 与基线一致；`git status` 确认 `AGENTS.internal.md` 未被跟踪。 |
+| 2026-12-03 | **框架版本号改为由维护者随改动自动维护**（改 `config/version.php`：`version` 0.0.2 → 0.1.0、`build` 2026-08-27 22:37:09 → 2026-12-03 19:27:02；`AGENTS.md` 新增 3.6 节；`docs/intro/about.md` 与本文两处不再写死版本数字；不改代码逻辑与表结构）。**为什么**：版本号从 2026-08-27 起一直停在 0.0.2，后台首页、安装向导、插件页显示的构建时间与实际代码差了三个多月，交付与排障时无法凭它判断「这份代码是哪一版」；仓库已开源，克隆方也需要一个可信的版本标识。**维护规则**：框架本体的功能或行为有变化时，随同一次提交递增 `version`（小修加末位、成批功能跨次位），`build` 取服务器当前时间（`Y-m-d H:i:s`）；纯文档、纯注释、插件内部改动不动；插件版本号在各自 `info.json` 里走另一套规则，不因插件改动而升宿主版本。**消费方与边界**：`build` 由 `app/admin/controller/Cloud.php` 上报云端升级接口，是云端判断要不要发升级包的输入，客户站不得手改；生产环境静态资源指纹也用这个版本号（`Common.php` / `ApiController.php` 的 `VERSION`），升版会让浏览器重新拉一次 JS/CSS，属预期行为。**验证**：`php -l config/version.php` 通过；实读配置返回 `version=0.1.0`、`build=2026-12-03 19:27:02`。 |
+| 2026-12-03 | **新增提交前密钥守卫，插件配置里的密钥一律留空**（新增 `.githooks/pre-commit`；`addons/aiassistant/config.php` 的 `api_key.value` 置空；`AGENTS.md` 第 2 节加第 6 条；不改代码逻辑与表结构）。**为什么**：插件配置 `addons/*/config.php` 是必须入库的文件，而后台改插件配置会把值写回它的 `value` 字段——只要提交前没清，密钥就会跟着进公开仓库；靠“记得清空”不可靠，要做成机制。**怎么拦**：钩子只检查暂存区（真正要提交的内容）——`addons/*/config.php` 里的 `sk-` 长串会被自动置空后写入索引（工作区文件不动，本地功能照常）；其他文件出现 `sk-` 或 `Bearer` 长串直接拒绝提交。**启用**：克隆后执行一次 `git config core.hooksPath .githooks`（本机已配）。**验证**：两类场景实测——临时文件写入假密钥后提交被拒（退出码 1）；`config.php` 填入假密钥后索引被置空、工作区仍保留（退出码 0）；`php -l` 通过。**口径**：该文件在仓库里的 `value` 永远为空串，本地真实密钥由钩子拦截，不写进 `.env`。 |
 | 2026-12-03 | **开源仓库首发：GitHub `ymwl/kuaida` 建仓并推送首个提交**（新增根目录 `.gitignore`；改 `app/install/data/web.sql` 第 58 行出厂管理员记录；不改代码逻辑与表结构）。**为什么**：此前没有忽略清单，直接建仓会把 200MB 的 `runtime/` 缓存日志、含 `AIASSISTANT_API_KEY` 的 `.env`、另外 6 个插件包与本机真实上传文件一并公开。**推送口径**：`vendor/` 随包入库（`composer.json` 依赖的 `ymwl/think8-addons`、`ymwl/think8-mcp @dev` 未发布到公共包库，别人自装依赖会失败，代价是仓库多 24.3MB）；`addons/` 只留 `aiassistant` 与框架级 `addons/README.md`；`public/upload/` 只留出厂数据实际引用的 3 个文件（网站图标 `.ico`、默认头像 `.jpg`、目录 `.htaccess`）；`runtime/`、`.env`、`.idea/`、`config/install.lock`、`config/addons.php` 及其 `.lock` 一律不入库——后两者是「本机已装」标记与运行时生成的插件清单，带上去别人就走不了安装向导。**出厂数据清洗**：`web.sql` 第 1 号管理员原先带真实邮箱、微信、姓名、手机、IP 与有效密码哈希，现改为这五项全空、密码置不可登录占位串 `!not-initialized`，装完由安装向导写入使用者自己的账号（`app/install/controller/Index.php:470-478`）。**验证**：暂存 2796 个文件，核对 `.env` / `runtime/` / `.idea/` 均 0 条、`addons/` 仅 aiassistant 71 个文件、`config/` 无 addons.php 与 install.lock、`public/upload/` 仅 3 个文件；提交后包体 12.53 MiB；HTTPS 通道对 github.com 反复 `Connection was reset`（同一代理下 `think8-mcp` 仓正常），改走 SSH 推送成功，`git ls-remote` 复核远程 `master` 与本地提交 `4633dc1` 一致。**未做**：`config/addons.php` 里残留的 `wechat` / `dchaxun` / `formcollect` 幽灵插件名随该文件一起不入库，克隆后由框架首装时生成；源码内 `QQ3623820285`、微信 `zrwx978` 等作者署名按既定口径原样保留。 |
 | 2026-12-02 | **PHP 版本下限从 8.0.2 订正为 8.2.0**（改 `README.md` 徽章与服务器要求表、`app/install/controller/Index.php` 第 2 步自检、`docs/intro/install.md`、`docs/config/static.md`、`docs/intro/about.md`；只改判定常量与文案，不动 `composer.json` 与 `config/`，无表结构变更）。**为什么**：`composer.json` 声明 `>=8.0`，但 `endroid/qr-code`、`topthink/think-filesystem`、`maennchen/zipstream-php` 都要求 `^8.2`、`phpoffice/phpspreadsheet` 限 `~8.2.0 || ~8.3.0 || ~8.4.0`，`vendor/composer/platform_check.php` 按 `PHP_VERSION_ID >= 80200` 硬判——旧口径会让 8.0 / 8.1 环境向导全绿装完、打开页面却白屏报 `Your Composer dependencies require a PHP version ">= 8.2.0"`。**怎么改**：安装向导阻断项阈值改 8.2.0，提示语写明卡在哪些依赖；`docs/config/static.md` 里「composer 要求 PHP 8.1+」与 `php8.1.27nts` 示例路径一并换成 8.2 口径；README 徽章与 `docs/intro/about.md` 同步为「声明 `>=8.0`、硬门槛 `>=8.2.0`、推荐 8.2 ~ 8.4」。**验证**：`php -l` 通过；同一临时脚本分别用 `php8.1.27nts` 与 `php8.2.9nts` 加载 `vendor/autoload.php` 做对照，8.1.27 抛 `RuntimeException: Composer detected issues in your platform: … ">= 8.2.0". You are running 8.1.27.`，8.2.9 正常 loaded（脚本已删）；`php think doc:check` 扫 54 个文件，链接失效 0 / 行号越界 0 / 锚点缺失 0，易变断言提示 22 条与基线一致，本次改动的四个文件零提示。**未做 / 范围外**：`composer.json` 的 `"php": ">=8.0.0"` 仍在（红线，未改）——要它跟依赖一致需人工确认后调整声明并重装依赖；`addons/*/info.json` 已全目录检索，无插件声明 `require_php`，不受本次影响。 |
 | 2026-12-02 | **续上条：把上条末尾「范围外只报未改」的三处修完**（改 `docs/fhx/front-ui.md`、`docs/fhx/captcha.md`、`docs/faq.md` 与本文件第 2、5 章；纯文档，不动代码与表结构；**上条末尾那两段未改说明以本条为准**）。**为什么**：三处都是「读者照着找就找错」——兼容下限的旧说法会让人以为换个 layui 包即可支持旧内核；`security.php` 的旧行号如今落到 `xss_clean_fallback` 头上；消费端表把不在磁盘的插件路径与宿主代码并列成现行事实。**怎么改**：① `docs/fhx/front-ui.md` 第八节改为「现装 `layui.min.js` 本体含 ES6 箭头函数，JScript 5.8 实测连解析都过不去，自研 JS 写成 ES5 也换不来旧内核可用」，旧说法保留为订正块并指向 [ES5 / IE8 语法红线](docs/fhx/es5.md) 第一节的实测表；同册开头把「`formcollect` 包当前不在 `addons/` 目录」这类快照换成现场查法。② `docs/fhx/captcha.md` 第三节与 `docs/faq.md` 第七节第 1 条的 `security.php:233-255` / `:226` 三处行号引用改为「文件 + 函数名」并去掉 `#L` 锚点（行号本身是易变断言，`doc:check` 只判越界、查不出指错方法）；同节 `Yzm.php:25-41` / `:38` 已回读 `app/api/controller/Yzm.php` 确认仍对得上，未动。③ 本文件第 5 章消费端表按「宿主代码 / 切换当时的记录」分列并补核实方法（本地有无包看 `ymwl_addon.version` 非空、装没装看 `install`，`status` 不作判据），第 2 章 `.fhx-select` 小节的 `formcollect` 脚本引用同样注明路径随插件包走。同一病句已按关键词族（`发行文件|兼容下限|2.9.x|只需替换`、`security.php#L`、`formcollect|dchaxun`）全仓扫过：`docs/fhx/es5.md` 与 `docs/frontend/auth.md`（`security.php:112-132` / `:134-154`）经核对与现状一致、未改；`docs/controller/curd-trait.md` / `docs/frontend/form.md` 引的 `security.php:182-205` 仍落在 `xss_clean()` 体内、只是区间偏宽，按仅记录处理。**验证**：`php think doc:check` 扫 54 个文件，链接失效 0 / 行号越界 0 / 锚点缺失 0，易变断言提示由 23 降为 22（减的是 `front-ui.md` 那条目录快照，改后 `front-ui.md` 与 `captcha.md` 零提示），余 WIKI.md L481 / L698 两条仍为存量；`addons/` 现场扫描为 aiassistant、aicustomer、crm、erp、repair、source、studio 七个包，不含 `formcollect` / `dchaxun`，与改后口径一致。本文件仅第 2、5 章两处行数变化（净减 1 行：1018 → 1017），加本条变更记录后全文 1018 行。 |

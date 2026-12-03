@@ -13,7 +13,7 @@
   array (
     'title' => 'API Key',
     'type' => 'text',
-    'value' => 'sk-0835a0aebf20469d89b20e0cc416fbb3',
+    'value' => '',
     'rule' => '',
     'extend' => '',
     'secret' => true,

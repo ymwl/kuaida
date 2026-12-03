@@ -9,12 +9,12 @@
 | 项 | 值 | 来源 |
 |---|---|---|
 | 产品名称 | `符号象快搭`（2026-11-14 由「符号象 Think」更名） | `config/version.php` |
-| 产品版本 | `0.0.2`（构建时间 `2026-08-27 22:37:09`） | `config/version.php` |
+| 产品版本 | 以 `config/version.php` 的 `version` 与 `build` 为准（现场读该文件，文档不抄具体数字） | `config/version.php` |
 | 软件标识 | `id = fhxthink`、`no = jfkfriFJ` | `config/version.php` |
 | 授权密钥 | 已移除：`secret` 键不在 `config/version.php`，全仓（含 `vendor/`）无代码读取 `VERSION_SECRET` / `version.secret`。升级请求体是 `domain`/`license`/`build`/`php`/`email`/`no`，授权校验是 `k`/`h`/`v`/`t`/`email` 且响应走 openssl 公钥验签（不是 HMAC） | `config/version.php`、`app/admin/controller/Cloud.php`、`app/admin/service/LicenseService.php` |
 | 仓库代号 | `fhx`（静态资源目录 `public/static/fhx/`、配置 `config/fhx.php`、函数 `fy()` 等） | 全仓 |
 
-> `config/version.php` 顶部注释写明「请不要修改下面的内容，否则会影响自动升级功能」——版本号与 `no`/`id` 属于在线升级的比对依据，二开不要动。
+> `config/version.php` 顶部注释写明「请不要修改下面的内容，否则会影响自动升级功能」——`no`/`id` 是云端对账的固定标识，二开不要动；`version`/`build` 由维护者按发版流程更新（框架本体的功能或行为有变化时递增版本号、把 `build` 写成当次完成时间），客户站不要自行改版本号影响升级判断。
 >
 > **命名分两层**：对客户的产品名是中文「符号象快搭」（只写在 `name`，改动它不影响升级）；`id = fhxthink`、`no`、仓库代号 `fhx` 是云端对账与代码寻址用的固定标识，**不随产品名变化而改**。旧名「符号象 Think」与 `vendor/ymwl/think8-addons/README.md` 里的「符号象CRM」叫法属上游包与历史文档，按 `vendor/` 零改动原则保持原样。
 
