@@ -123,36 +123,54 @@ UE.delEditor(id);                     // 销毁；下次 ea.api.editor() 会重�
 
 ## 六、服务端出口：`ajax/uploadUeditor`
 
-[app/admin/controller/Ajax.php:178-180](../../app/admin/controller/Ajax.php#L178-L180) 只有一行：
-`require $this->app->getRootPath().'public/static/ueditor/php/controller.php';`
-由 [controller.php](../../public/static/ueditor/php/controller.php) 按 `$_GET['action']` 分发：
+[app/admin/controller/Ajax.php:182-201](../../app/admin/controller/Ajax.php#L182-L201) 按 `$_GET['action']` 分流：
 
-| action | 处理 | 落盘目录（config.json） | 大小 / 后缀 |
+- **四个上传动作**（`uploadimage` / `uploadscrawl` / `uploadvideo` / `uploadfile`）交给框架的
+  `UploadService::save()`（[Ajax.php:208-265](../../app/admin/controller/Ajax.php#L208-L265)）：
+  与后台普通上传同一套校验、按来源分目录存储、登记 `system_uploadfile`、同内容秒传；
+- **`listimage` / `listfile`** 在宿主侧直接返回空列表（`{state:"SUCCESS", list:[], start:0, total:0}`）——
+  编辑器里的「在线管理 / 在线附件 / 在线视频」三个标签页已移除，接口一并停用，防止有人直接调 URL 枚举目录；
+- **其余动作**（`config` / `catchimage`）仍 `require` UEditor 原生
+  [controller.php](../../public/static/ueditor/php/controller.php) 处理。
+
+| action | 处理 | 落盘目录 | 白名单 / 大小 |
 |---|---|---|---|
-| `config` | 返回去掉注释的 config.json | —— | —— |
-| `uploadimage` / `uploadscrawl` | `action_upload.php`（字段名固定 `upfile`，涂鸦走 base64） | `/upload/ueditor/image/{yyyy}{mm}{dd}/{time}{rand:6}.{ext}` | 2048000B（2MB），`.png .jpg .jpeg .gif .bmp` |
-| `uploadvideo` | 同上 | `/upload/ueditor/video/...` | 102400000B，17 种音视频后缀 |
-| `uploadfile` | 同上（默认分支） | `/upload/ueditor/file/...` | 51200000B，40 余种后缀 |
-| `listimage` / `listfile` | `action_list.php`，分页列目录 | 列 `/upload/ueditor/image/`、`/upload/ueditor/file/` | 每次 20 条 |
-| `catchimage` | `action_crawler.php`（远程抓图） | `/upload/ueditor/image/...` | 见第八节 |
-| 其它 | `{"state":"请求地址出错"}` | —— | —— |
+| `config` | 原生 `controller.php` 返回 config.json | —— | —— |
+| `uploadimage` | `UploadService`（来源 `ueditor`） | `/upload/ueditor/images/{Ymd}/` | `config/upload.php` |
+| `uploadscrawl` | base64 解码成临时文件后同上 | 同上 | 同上 |
+| `uploadvideo` / `uploadfile` | 同上（非图片后缀进 attach） | `/upload/ueditor/attach/{Ymd}/` | 同上 |
+| `listimage` / `listfile` | 宿主 `Ajax` 直接返回空列表（界面入口已移除） | —— | —— |
+| `catchimage` | 原生 `action_crawler.php`（远程抓图） | `/upload/ueditor/image/...` | 见第八节 |
 
-返回体里的 `url` 会再加一次 `__MY_PUBLIC__` 前缀（[controller.php:44-46](../../public/static/ueditor/php/controller.php#L44-L46)）。
+四个上传动作的 url 由 `UploadService` 返回 `/upload/ueditor/...`（不带部署前缀），
+`Ajax::uploadUeditorSave()` 用 `attrUrl()` 补 `__MY_PUBLIC__` 后再返回给编辑器。
 
-**与框架上传体系完全隔离**（对照 [上传组件](upload.md)）：
+**与框架上传体系的对照**（对照 [上传组件](upload.md)）：
 
 | 项 | 框架 `ajax/upload` | UEditor `ajax/uploadUeditor` |
 |---|---|---|
-| 落盘路径基准 | `UploadService` + `config/upload.php` | `$_SERVER['DOCUMENT_ROOT'] + pathFormat`（[Uploader.class.php:358-368](../../public/static/ueditor/php/Uploader.class.php#L358-L368)） |
-| 白名单/大小 | `upload_allow_ext` / `upload_allow_size` | `config.json` 里另一套 |
-| 秒传 / 分片 / 断点续传 | 有 | **无** |
-| 登记 `system_uploadfile` | 有 | **无** → 富文本里传的图片在附件库看不到、也删不掉 |
+| 落盘路径基准 | `UploadService` + `config/upload.php` | 四个上传动作相同；`config` / 抓图仍用 `Uploader::getFilePath()`，`listimage` / `listfile` 已停用 |
+| 白名单 / 大小 | `upload_allow_ext` / `upload_allow_size` | 四个上传动作相同；编辑器前端仍先按 `config.json` 拦一次 |
+| 秒传 | 有 | 有（服务端算 md5，同内容直接返回既有地址） |
+| 登记 `system_uploadfile` | 有 | 有，四个上传动作都登记（`admin_id` 为当前管理员） |
 | 需要登录 | 是 | 是（`Ajax` 未声明免登录；`uploadUeditor` 不在严格鉴权动作清单里，非超管无需单独权限节点，见 [权限与放行配置](../config/auth-ignore.md)） |
 
-> 因为路径基准是 `DOCUMENT_ROOT`，**web root 必须指向 `public/`**；
-> 若把站点根设成项目根，文件会写到 `项目根/upload/ueditor/...`，URL 访问 404。
+> 编辑器里的「在线管理」「在线附件」「在线视频」三个标签页已移除（2026-12-04）：新文件落在
+> `images/`（图片、涂鸦）与 `attach/`（视频、附件），而这三页只列旧的 `image/`、`file/` 目录，看不到新文件，
+> 留着只会误导。要看已上传的文件请到后台「附件管理」。对应的 `listimage` / `listfile` 接口也直接返回空列表。
+>
+> 白名单以 `config/upload.php` 为准，编辑器 `config.json` 里的 `imageAllowFiles` 等只是前端可选清单，
+> 比服务端宽（例如 bmp、ppt 前端能选但服务端会拒绝，提示「上传文件后缀不允许」）。
+>
+> 编辑器把返回的 `url` 原样写进正文的 `<img src>`，不会经过 `attrUrl()`，因此富文本图片是
+> **入库即带部署前缀**（项目根部署存 `/public/upload/ueditor/...`，public 部署存 `/upload/ueditor/...`），
+> 与单值字段「存 `/upload/...`、输出时用 `attrUrl()` 补前缀」的口径不同。将来若要切换部署形态，
+> 历史正文需按 `REPLACE(content, '/public/upload/', '/upload/')` 批量替换（反向则补回前缀）。
+>
+> `catchimage` 仍由 `Uploader::getFileInfo()` 补前缀；落盘是 `DOCUMENT_ROOT + __MY_PUBLIC__ + pathFormat`，
+> 与返回的 URL 一致，2026-12-03 已修正（旧版只拼 `DOCUMENT_ROOT`，项目根部署写到 `项目根/upload/` 导致 404）。
 
-### ⚠ 已知缺陷：`public/admin.php` 入口下整条 UEditor 服务端链路不可用
+### 入口必须定义 `IS_ROOT_ACCESS`
 
 [controller.php:2](../../public/static/ueditor/php/controller.php#L2) 第一行是
 
@@ -160,18 +178,18 @@ UE.delEditor(id);                     // 销毁；下次 ea.api.editor() 会重�
 defined('IS_ROOT_ACCESS') OR exit('No direct script access allowed');
 ```
 
-而该常量**只有根目录入口**（`admin.php` / `index.php` / `api.php` / `install.php`）会 `define`，
-`public/admin.php` 不定义（`public/api.php` 显式 `define(..., false)`，语义是「已定义」）。
-仓库自带的 nginx 样例又把站点根指到 `public`，于是典型部署下访问 `ajax/uploadUeditor`
-拿到的是纯文本 `No direct script access allowed`，编辑器的 `action=config`、图片/附件上传、
-文件列表、远程抓图**全部失败**。两种处置（都需要人工确认，不改代码的前提下先按缺陷记录）：
+这是 UEditor 服务端文件的自保检查：**任何入口都必须在引入框架前定义该常量**，且只判「有没有定义」，不看值。
+仓库自带的八个入口全部已定义，区别只在值：
 
-1. 用**根目录入口**部署（此时 `__MY_PUBLIC__='/public'`，静态资源与上传 URL 前缀会一起变，
-   影响面见 [静态资源配置](../config/static.md)）；
-2. 在 `Ajax::uploadUeditor()` 里 `require` 之前补一句
-   `if (!defined('IS_ROOT_ACCESS')) define('IS_ROOT_ACCESS', true);`
-   —— `__MY_PUBLIC__` 在 `config/view.php` 加载时就已算好（此时常量还不存在，值为 `''`），
-   所以返回的 URL 仍是 `/upload/ueditor/...`，与 public 站点根匹配。**这属于改宿主代码，需要先确认再动手。**
+| 入口 | `IS_ROOT_ACCESS` | `__MY_PUBLIC__` |
+|---|---|---|
+| 根目录 `admin.php` / `index.php` / `api.php` / `install.php` | `true` | `/public` |
+| `public/admin.php` / `public/index.php` / `public/api.php` / `public/install.php` | `false` | `''` |
+
+自建入口漏了这一句时，`ajax/uploadUeditor` 会返回纯文本 `No direct script access allowed`，
+编辑器的 `action=config`、图片/附件上传、远程抓图会一起失效；
+按站点根是否指向 `public/` 补 `define('IS_ROOT_ACCESS', false);`（根指 `public/`）或 `true`（根指项目根）即可。
+旧版 `public/` 下入口曾漏定义该常量导致「编辑器全部失败」，2026-12-03 已统一补齐。
 
 ## 七、XSS 与内容安全
 
@@ -211,7 +229,7 @@ defined('IS_ROOT_ACCESS') OR exit('No direct script access allowed');
 | 编辑区固定很矮 | `initialFrameHeight:"200"` 硬注入，textarea 的 `style="height:500px"` 无效 | 初始化后 `UE_STORE[id].setHeight(500)` |
 | 保存后内容是空的 | textarea 没 `name`，或 `contentChange` 没触发 | 补 `name`；保存前显式 `val(getContent())` |
 | 工具栏缺想要的按钮（附件/锚点/分隔线…） | 默认 `defaultToolbars` 不含 UEditor 全集那批 | 用 `data-toolbars` 整份覆盖，见 3.2 |
-| 图片上传报「请求地址出错」/ 直接白屏文本 | 走了 `public/admin.php` 入口（`IS_ROOT_ACCESS` 未定义）或 `action` 参数丢失 | 见第六节缺陷 |
+| 图片上传报「请求地址出错」/ 直接白屏文本 | 自建入口未定义 `IS_ROOT_ACCESS`，或 `action` 参数丢失 | 入口补 `define`（见第六节）；`action` 参数按第六节核对 |
 | 附件库里找不到富文本传的图 | UEditor 不登记 `system_uploadfile` | 设计如此；需要统一请改造出口并同步文档 |
 | tab 里编辑器错位/宽度 0 | 在 `display:none` 下初始化 | 面板显示后再 `ea.api.editor('#容器')` |
 | 控制台反复打「编辑器input触发」 | textarea 的 `input` 回调是硬编码的 `console.log` | 无害；要去掉得改 plugs 清单文件并重新压缩 |

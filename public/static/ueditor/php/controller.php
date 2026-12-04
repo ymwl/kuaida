@@ -41,9 +41,8 @@ switch ($action) {
         break;
 }
 
-if(isset($result['url'])){
-    $result['url']=__MY_PUBLIC__.$result['url'];
-}
+/* 上传返回的 url 前缀已由 Uploader::getFileInfo() 补齐；
+   原先此处对 json 字符串做 isset($result['url']) 恒为 false，已移除 */
 /* 输出结果 */
 if (isset($_GET["callback"])) {
     if (preg_match("/^[\w_]+$/", $_GET["callback"])) {

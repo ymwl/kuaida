@@ -179,9 +179,123 @@ class Ajax extends AdminController{
     }
 
 
-    public function uploadUeditor(){
-        require $this->app->getRootPath().'public/static/ueditor/php/controller.php';
+    public function uploadUeditor()
+    {
+        $action = (string)$this->request->get('action', '');
+
+        // 图片/涂鸦/视频/附件四个动作改走框架统一上传服务：登记 system_uploadfile、
+        // 同文件秒传返回既有地址，白名单与大小沿用 config/upload.php
+        if (in_array($action, ['uploadimage', 'uploadscrawl', 'uploadvideo', 'uploadfile'], true)) {
+            return $this->uploadUeditorSave($action);
         }
+
+        // 在线管理 / 在线附件 / 在线视频三个列表已从编辑器界面移除；接口一并拒绝，
+        // 避免有人直接调 URL 枚举目录、批量拿到文件地址。返回空列表而不是报错，
+        // 这样即使某处缓存了旧前端也只是看不到东西，不会弹错
+        if (in_array($action, ['listimage', 'listfile'], true)) {
+            return json(['state' => 'SUCCESS', 'list' => [], 'start' => 0, 'total' => 0]);
+        }
+
+        // config / 远程抓图仍走 UEditor 原生逻辑
+        require $this->app->getRootPath().'public/static/ueditor/php/controller.php';
+    }
+
+    /**
+     * UEditor 上传动作转交 UploadService，并把结果转成 UEditor 约定的 JSON 结构
+     *
+     * @param string $action uploadimage / uploadscrawl / uploadvideo / uploadfile
+     */
+    private function uploadUeditorSave($action)
+    {
+        $tmpPath = '';
+        $originalName = '';
+
+        try {
+            if ($action === 'uploadscrawl') {
+                // 涂鸦提交的是 data:image/xxx;base64,... 字符串，先落成临时文件再交给上传服务
+                $file = $this->scrawlToFile();
+                if (is_array($file)) {
+                    return json($file);
+                }
+                $tmpPath = $file->getPathname();
+                $originalName = $file->getOriginalName();
+            } else {
+                $file = $this->request->file('upfile');
+                if (empty($file)) {
+                    return json(['state' => '未找到上传文件']);
+                }
+                $originalName = $file->getOriginalName();
+            }
+
+            // 不传 allow_ext / allow_size，后缀、大小、真实 MIME 全部按 config/upload.php
+            $result = UploadService::save($file, [
+                'source'  => 'ueditor',
+                'record'  => true,
+                'instant' => true,
+                'context' => ['admin_id' => $this->admin['admin_id']],
+            ]);
+
+            if (empty($result['code'])) {
+                return json(['state' => $result['msg'] ?? '上传失败']);
+            }
+
+            $url = attrUrl((string)$result['url']);
+            $ext = strtolower(pathinfo($url, PATHINFO_EXTENSION));
+
+            return json([
+                'state'    => 'SUCCESS',
+                'url'      => $url,
+                'title'    => basename($url),
+                'original' => $originalName,
+                'type'     => $ext === '' ? '' : '.' . $ext,
+                'size'     => $file->getSize(),
+            ]);
+        } catch (\think\exception\ValidateException $e) {
+            // 校验失败（后缀/大小/类型不允许）直接把中文原因交给编辑器展示
+            return json(['state' => $e->getMessage()]);
+        } catch (\Exception $e) {
+            \think\facade\Log::error('UEditor upload error: '.$e->getMessage(), ['file'=>$e->getFile(), 'line'=>$e->getLine()]);
+            $msg = env('APP_DEBUG', false) ? $e->getMessage().'。'.$e->getFile().':'.$e->getLine() : '上传失败，请稍后重试';
+            return json(['state' => $msg]);
+        } finally {
+            if ($tmpPath !== '' && is_file($tmpPath)) {
+                @unlink($tmpPath);
+            }
+        }
+    }
+
+    /**
+     * 涂鸦 base64 转临时文件（不写 public，交给 UploadService 统一落盘与登记）
+     *
+     * @return \think\file\UploadedFile|array 成功返回文件对象，失败返回 UEditor 错误结构
+     */
+    private function scrawlToFile()
+    {
+        $data = (string)$this->request->post('upfile', '');
+        if (!preg_match('/^data:image\/(png|jpeg|jpg|gif);base64,/', $data, $m)) {
+            return ['state' => '涂鸦数据格式不正确'];
+        }
+
+        $raw = base64_decode(substr($data, strlen($m[0])), true);
+        if ($raw === false || $raw === '') {
+            return ['state' => '涂鸦数据为空'];
+        }
+
+        $ext = $m[1] === 'jpeg' ? 'jpg' : $m[1];
+        $tmp = tempnam(sys_get_temp_dir(), 'fhx_scrawl_');
+        if ($tmp === false) {
+            return ['state' => '临时文件创建失败'];
+        }
+
+        // tempnam 不带后缀，改名后 UploadService 才能识别扩展名并分流存储目录
+        $tmpPath = $tmp . '.' . $ext;
+        if (!rename($tmp, $tmpPath) || file_put_contents($tmpPath, $raw) === false) {
+            @unlink($tmp);
+            return ['state' => '涂鸦临时文件写入失败'];
+        }
+
+        return new \think\file\UploadedFile($tmpPath, 'scrawl.' . $ext, 'image/' . ($ext === 'jpg' ? 'jpeg' : $ext), UPLOAD_ERR_OK, true);
+    }
 
     /**
      * 汉字转拼音

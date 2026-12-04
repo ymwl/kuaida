@@ -26,7 +26,7 @@
 | 开关字段在表单里退化成文本框 | 没有 `switch.code` 模板 | 2.3 |
 | 改了 JS/CSS 页面没变化 | 只引 `.min`（开发模式下 `public.css` 例外）+ `VERSION` 指纹 + 业务 JS 不压缩 | 3.1 |
 | 富文本上传返回 `No direct script access allowed` | 入口未定义 `IS_ROOT_ACCESS` | 3.4 |
-| 富文本传的图在附件库找不到 | UEditor 不登记 `system_uploadfile` | 3.5 |
+| 富文本上传的文件进了附件库吗 | 图片/涂鸦/视频/附件四个动作都登记 `system_uploadfile` | 3.5 |
 | 导出按钮不出现 / 点了没反应 | 权限 + `export_url` 双条件；`window.open` 被拦截 | 4.1、4.2 |
 | 插件页面 404「addon controller xxx not found」 | 该 404 会掩盖真实异常 | 5.1 |
 | 从后台（`admin` 应用）访问 `/addons/...` 必 404 | 插件路由只允许 `index` 应用 | 5.2 |
@@ -200,20 +200,30 @@ protected function checkContain($string, $array)
 
 **根因链**（已在多处核实，此处给最短判据）：
 
-- `Ajax::uploadUeditor()` 只有一行 `require …/public/static/ueditor/php/controller.php`
-  （[Ajax.php:178-180](../app/admin/controller/Ajax.php#L178-L180)）；
-- 该文件第 2 行是 `defined('IS_ROOT_ACCESS') OR exit('No direct script access allowed');`；
-- 推荐的 `public/` 站点根入口 `public/admin.php` **不定义**这个常量（见 1.4 表格）。
+- `Ajax::uploadUeditor()` 只把 `config` / 远程抓图交给
+  `require …/public/static/ueditor/php/controller.php`
+  （[Ajax.php:182-201](../app/admin/controller/Ajax.php#L182-L201)），四个上传动作已改走 `UploadService`，
+  `listimage` / `listfile` 已停用（直接返回空列表）；
+- 该文件第 2 行是 `defined('IS_ROOT_ACCESS') OR exit('No direct script access allowed');`，
+  只判「有没有定义」，不看值；
+- 仓库自带的八个入口全部已定义（根目录入口 `true`、`public/` 下入口 `false`），
+  所以**自带入口不会触发这条报错**；只有自建入口漏写 `define` 时才会出现，
+  且只影响 `config` / 远程抓图，四个上传动作不受影响。
 
-于是编辑器初始化（`action=config`）、图片上传、附件管理、远程抓图**全部失败**，
-前端表现为 JSON 解析错误。两种处置与代价见 [富文本编辑器](frontend/editor.md) 第七节。
+出现时按站点根是否指向 `public/` 补一行 `define('IS_ROOT_ACCESS', false);`（根指 `public/`）
+或 `true`（根指项目根）。旧版 `public/` 下入口曾漏定义该常量导致整条链路不可用，
+2026-12-03 已统一补齐，详见 [富文本编辑器](frontend/editor.md) 第六节。
 
-### 3.5 富文本里传的图片，在「附件管理」里看不到、也删不掉
+### 3.5 富文本里上传的文件，附件管理能看到吗
 
-UEditor 走的是第三方原生上传体系：基于 `$_SERVER['DOCUMENT_ROOT']` 落盘、白名单读
-`ueditor/php/config.json`、**不写 `system_uploadfile` 登记表**，也没有秒传/分片。
-框架自己的 `ajax/upload` 才会登记（对比表见 [上传组件](frontend/upload.md) 与
-[富文本编辑器](frontend/editor.md)）。要统一就必须换上传出口，不是改 `config/upload.php` 能解决的。
+能。UEditor 的四个上传动作（图片 / 涂鸦 / 视频 / 附件）已接入框架的 `UploadService`：与后台普通上传
+同一套白名单与大小（`config/upload.php`）、按来源 `ueditor` 分目录存储（`/upload/ueditor/images|attach/{Ymd}/`）、
+登记 `system_uploadfile`，同内容直接秒传，涂鸦（base64）同样登记。
+
+仍不进附件管理的是 `config` / 远程抓图：前者不产生文件，抓图仍走 UEditor 原生 `action_crawler.php`，
+文件落在 `/upload/ueditor/image/`、不登记。编辑器里的「在线管理 / 在线附件 / 在线视频」三个列表页
+已于 2026-12-04 移除（这三页只列旧目录、看不到新文件），接口也直接返回空列表。
+对比表见 [富文本编辑器](frontend/editor.md) 第六节。
 
 ### 3.6 验证码永远校验不过
 

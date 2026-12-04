@@ -358,10 +358,16 @@ class Uploader
     private function getFilePath()
     {
         $fullname = $this->fullName;
-        $rootPath = $_SERVER['DOCUMENT_ROOT'];
+        $rootPath = rtrim($_SERVER['DOCUMENT_ROOT'], '/\\');
 
         if (substr($fullname, 0, 1) != '/') {
             $fullname = '/' . $fullname;
+        }
+
+        // 站点根不在 public/ 时（__MY_PUBLIC__ 为 /public），落盘也要补到 public 下，
+        // 与返回给前端的 URL 前缀保持一致；否则项目根部署会写到 项目根/upload 而与 URL 对不上
+        if (defined('__MY_PUBLIC__') && __MY_PUBLIC__ !== '') {
+            $rootPath .= rtrim(__MY_PUBLIC__, '/\\');
         }
 
         return $rootPath . $fullname;
@@ -449,9 +455,17 @@ class Uploader
      */
     public function getFileInfo()
     {
+        $url = $this->fullName;
+
+        // 站点根不在 public/ 时（__MY_PUBLIC__ 为 /public），返回给前端的 URL 也要带上前缀，
+        // 与 getFilePath() 的落盘位置对齐；public 部署下前缀为空，不会重复拼接
+        if ($url !== '' && defined('__MY_PUBLIC__') && __MY_PUBLIC__ !== '') {
+            $url = __MY_PUBLIC__ . $url;
+        }
+
         return array(
             "state" => $this->stateInfo,
-            "url" => $this->fullName,
+            "url" => $url,
             "title" => $this->fileName,
             "original" => $this->oriName,
             "type" => $this->fileType,

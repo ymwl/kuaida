@@ -26,7 +26,8 @@ use think\facade\Log;
  * 文件归属保持第一个上传者的记录（admin_id 不变）。
  *
  * 不纳入本服务的上传入口：
- *   - UEditor（Ajax::uploadUeditor，第三方原生体系）
+ *   - UEditor 的 config / 在线管理列表 / 远程抓图（第三方原生逻辑）；
+ *     图片、涂鸦、视频、附件四个上传动作已接入本服务（来源 ueditor，白名单与大小沿用全站配置）
  */
 class UploadService
 {

@@ -142,7 +142,7 @@ admin/ajax/lang?callback=define&controller={JSPATH}&lang={LANG}
 
 - 后台直传开启秒传：命中**同 `md5` + 同 `file_ext`** 且物理文件存在 → 直接返回既有 URL，**不新增登记行**，归属仍是第一个上传者；
 - `checkType=1` 查主表（整文件），`checkType=2` 查 `system_zone_uploadfile`（分片，按 `total_md5 + md5`）；
-- UEditor 的上传（`Ajax::uploadUeditor`）**不走** `UploadService`，是第三方原生体系，改白名单不会影响它。
+- UEditor 的四个上传动作（图片/涂鸦/视频/附件）已接入 `UploadService`，白名单、大小、登记、秒传与后台直传一致；`config` / 远程抓图仍走第三方原生体系，在线管理 / 在线附件 / 在线视频三个列表页已移除、接口返回空列表。
 
 ## 五、压缩命令
 
