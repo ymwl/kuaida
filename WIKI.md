@@ -734,19 +734,20 @@ $response = $http->name('index')->run();
 
 ```bash
 php think doc:check                            # 全量体检
-php think doc:check --only=link                # 只跑某一类：link|line|anchor|snapshot|plugin
+php think doc:check --only=section             # 只跑某一类：link|line|anchor|section|snapshot|plugin
 php think doc:check -p docs/addons -p WIKI.md   # 限定范围，可重复
 ```
 
 默认扫描范围：`WIKI.md`、`AGENTS.md`、`docs/`、`addons/`；遍历时跳过 `vendor`、`runtime`、`node_modules`、`_dist` 等目录。
 
-### 五类检查
+### 六类检查
 
 | 类型 | 查什么 | 级别 | 计入退出码 |
 |---|---|---|---|
 | `link` | Markdown 链接指向的文件或目录是否存在（网址、邮箱、`data:`、协议相对地址跳过） | 错误 | 是 |
 | `line` | `#L123`、`#L12-L34` 是否超出目标文件实际行数 | 错误 | 是 |
 | `anchor` | `#锚点` 在目标手册里是否存在（显式 `<a id>` 或标题生成的锚点；纯锚点查本文件） | 错误 | 是 |
+| `section` | 正文里的「见第 X 节」：目标手册里到底有没有第 X 节；同一句带了 `#锚点` 时，锚点所在地必须就是第 X 节 | 错误 | 是 |
 | `snapshot` | 易变断言：目录清单、数量快照、安装状态快照、“本副本”存在性断言、带日期的实测结论 | **仅提示** | 否 <!-- doccheck:ignore --> |
 | `plugin` | 链接指向的文件属于某个插件（装/卸会让它在插件目录与项目根之间搬动）：按「文件还在插件包里」「已被搬到项目根」两个方向报出实际位置 | **仅提示** | 否 |
 
@@ -763,12 +764,17 @@ php think doc:check -p docs/addons -p WIKI.md   # 限定范围，可重复
 **已知限制**：围栏代码块会整段跳过，但**行内代码（单反引号）不豁免**——把链接写法当示例写在行内代码里，
 `link` 仍会把它当真链接去查目标是否存在，从而报一条假错误。写示例时改用文字描述，或在该行加单行豁免标记。
 
+`section` 只防得住两类错：引了目标手册里不存在的节号、锚点与节号对不上。**防不住「节号存在但内容指错另一节」**
+（编号在范围内，内容该看的是别的节）——要么人工核对内容，要么把跨手册引用改成带锚点的写法（节号 + 目标手册里的锚点），
+让锚点与节号的比对兜住。为了让检查保持「报了就对」，两种情形主动放过：一行里出现两本以上手册且不靠锚点定位时，
+不判越界（无从知道说的是哪本）；引用号跑到本文节号范围上下 5 之外时也跳过（几乎肯定指的是配对的另一本，如 README 与 CHANGELOG）。
+
 ### 怎么自测它真的能报出问题
 
 “0 命中”可能是真干净，也可能是正则没匹配上，所以改完检查逻辑必须自测：
-在 `runtime/temp/` 放一个临时手册，故意埋坏链接、越界行号、跳文件缺失锚点、本文件缺失锚点、易变断言各一处，
-再写正常链接、正常锚点、正常行号、网址、单行豁免、变更记录行、代码块坏链接各一处；
-跑 `php think doc:check -p runtime/temp/xxx.md`，应恰好报出前五种（链接 1 + 行号 1 + 锚点 2 + 易变断言 1）、后七处全部放过，退出码 `1`；跑完删除临时文件。
+在 `runtime/temp/` 放一个临时手册，故意埋坏链接、越界行号、跨文件缺失锚点、本文件缺失锚点、越界节号、锚点与节号错配、易变断言各一处，
+再写正常链接、正常锚点、正常行号、正常节号、网址、单行豁免、变更记录行、代码块坏链接各一处；
+跑 `php think doc:check -p runtime/temp/xxx.md`，应恰好报出前七处（链接 1 + 行号 1 + 锚点 2 + 节号 2 + 易变断言 1）、后八处全部放过，退出码 `1`；跑完删除临时文件。
 
 ### 插件产物为什么不给链接
 
@@ -910,6 +916,7 @@ php think doc:check -p docs/addons -p WIKI.md   # 限定范围，可重复
 
 | 日期 | 变更 |
 |---|---|
+| 2026-12-04 | **`doc:check` 新增第六类 `section` 检查，把「见第 X 节」指错变成能报出来的硬错**（改 `app/common/command/DocCheck.php`：新增 `checkSectionRefs` / `sectionTargets` / `sectionOwner` / `sectionMap` / `sectionNumberOfAnchor` / `cnNumber` 六个方法，`$checkNames` 与 `$stats` 加 `section`，`checkFile()` 在链接检查的 `continue` 之前调用（裸写「见第六节」的行往往没有链接，放在后面会被跳过）；同步本文件 doc:check 一章的检查清单、`--only` 取值与自测口径，并订正 `docs/frontend/editor.md` 两处引用）。**为什么**：`editor.md` 里「服务端出口见第七节」「安全结论见第八节」两处从首版就错（`git log -p` 显示该文件二级标题从未增删改，不是章节漂移），而 doc:check 原有五项没有一项核对正文里的「第 X 节」，错了也一路绿灯，只有人读到才暴露。**怎么改**：两条可机械判据——目标手册里到底有没有第 X 节；引用带锚点时锚点所在地必须就是第 X 节。归属算法：引用被包成链接就取该链接，否则取它前面最近的一个目标（链接目标或正文裸写的 `xxx.md`）；正文写「下面 / 上文 / 本节 / 本文 / 本文件」算当前手册；锚点按「它后面最近的标题」归节（手册习惯把 `<a id>` 写在标题上一行，按行扫描会错归到上一节）。**验证**：`php -l` 通过；临时手册自测恰好报出 3 条预期错误（本文件越界节号、锚点落在另一节、跨手册越界）并放过 1 条正确引用；全仓 `php think doc:check` 无硬错误。**注意**：只防「节号不存在」与「锚点与节号错配」，**防不住「节号存在但内容指错另一节」**，那类要靠人工核对或改成带锚点的引用；为了让「报了就对」，一行涉及两本以上手册且不靠锚点定位时不判越界，引用号超出本文节号范围 ±5 也跳过（那是配对的 README 与 CHANGELOG 互指）。 |
 | 2026-12-04 | **本地环境文件不再入库：仓库只维护项目代码**（改 `.gitignore` 新增「本地 Web 服务器配置」一节并忽略 `/nginx.htaccess`、`/public/nginx.htaccess`、`/nginx.conf`；三者 `git rm --cached` 从仓库摘除、磁盘文件原样保留；`.htaccess` 与 `public/.htaccess` 继续随仓库分发，本机执行 `git update-index --skip-worktree` 使本地改动（含被 phpstudy 面板清空的）不再进提交；同步订正 `docs/faq.md` 1.3 节第 2 条）。**为什么**：站点根指项目根还是 `public/`、用 Apache 还是 nginx、面板写伪静态用什么编码，每台机器都不一样；这些文件带着本机路径与面板产物进仓库没有意义，还会覆盖别人的环境——本地测试环境把 `.htaccess` 覆盖成空文件时，差一点就把线上那份规则推成空。**怎么改**：已跟踪文件单靠 `.gitignore` 无效，必须先 `git rm --cached` 再忽略；`.htaccess` / `public/.htaccess` 要保留线上内容，所以不摘除，改用 `skip-worktree` 只挡本机改动。**验证**：`git status` 只显示三处删除，三者磁盘仍在（1277 / 0 / 3483 字节）；`git ls-files -v` 显示 `S .htaccess`、`S public/.htaccess`；`php think doc:check` 无硬错误。**注意**：`skip-worktree` 是本地索引标记、不入库，换机器或重装后要重新执行；上游改动这两个文件时 `git pull` 会被本地标记挡住，先 `git update-index --no-skip-worktree <文件>` 拉取后再重新标记。上一条里「根 `nginx.htaccess` 保留作兜底」应读作「仅本机保留」——它已不在仓库里。 |
 | 2026-12-04 | **站点根改指 `public/`，敏感文件暴露由结构消除（phpstudy 面板操作）**（无代码与入库文件改动；`git restore` 还原被面板改坏的 `public/.htaccess`（0 → 190 字节）与 `public/nginx.htaccess`（GBK 副本 → 0 字节）；上一条写进根 `nginx.htaccess` 的规则保留作为「根又改回项目根」时的兜底，但已不再被 include）。**证据**：vhost `E:\phpstudy_pro\Extensions\Nginx1.15.11\conf\vhosts\fhx.laikephp.cn_80.conf` 第 4 行 `root` 已是 `E:/web/fhx.laikephp.com/public`、第 20 行 `include` 已改指 `public/nginx.htaccess`；`nginx.pid` 的 mtime 为 11:02:20，而 `access.log` 最后一条停在 10:56:11（那一刻没有任何 HTTP 请求）——即 11:02:17 那两次文件写入后 3 秒 nginx 被重启，动文件的是面板的「伪静态/重启」动作而不是任何 HTTP 入口。**面板副作用**：同一次操作把根 `nginx.htaccess` 的内容按 GBK 复制进 `public/nginx.htaccess` 并清写了 `public/.htaccess`——**昨夜 23:57 那次「`.htaccess` 与 `public/.htaccess` 被清成 0 字节」是同一机制**，不是有人手工删文件，也不是审查初判的「人为破坏」。**新根实测**：`/.env`、`/composer.json`、`/WIKI.md`、`/app/admin/controller/Ajax.php`、`/.htaccess`、`/upload/ueditor/` 均 404（属结构性，不再依赖规则）；功能侧 `/static/ueditor/ueditor.config.js` 200（23367）、`/static/ueditor/dialogs/image/image.html` 200（4699）、`/static/ueditor/themes/default/css/ueditor.css` 200、`/upload/attach/20260920/20822f52ffcd0a9293f983b23dbc5cf1.ico` 200（17370）、`/admin.php` 302；首页资源 URL 已自动不带 `/public` 前缀（`attrUrl()` / `__MY_PUBLIC__` 按入口动态取值，不是写死的）。**历史内容影响**：`ymwl_system_uploadfile` 只有 1 行且 `url` 存的是不带前缀的 `/upload/images/20221228/…`；`system_config`、`addon`、`admin_log`、`system_field` 与 `category`、`system_zone_uploadfile` 里 `'/public/'` 命中均为 0 行（后两张表本身为空）——**不需要做正文批量替换**。**未做 / 范围外**：`public/` 下任意 `.php` 仍会被 FPM 执行（实测 `/static/ueditor/php/controller.php` 返回 200 / 31 字节，即被文件首行的 `IS_ROOT_ACCESS` 闸门拒绝，不泄源码也不执行后续逻辑；上传目录目前没有同名 `.php`），要彻底堵住需在 vhost 的 `location ~ \.php(.*)$` 之前加一条 deny `location` 或给 `upload` 单独 `location`；用户已明确暂不处理。另：phpstudy 面板下次保存伪静态仍会重写这两个 `nginx.htaccess`，不要指望面板保留中文注释的 UTF-8 编码。 |
 | 2026-12-04 | **敏感目录拒绝规则补写进 `nginx.htaccess`，堵住源码与 `.env` 可下载的口子**（改项目根 `nginx.htaccess`：0 字节 → 写入四条 `if + return 404`；恢复被清空的 `.htaccess`（901 字节）与 `public/.htaccess`（190 字节）；恢复 `public/upload/attach/20260920/20822f52ffcd0a9293f983b23dbc5cf1.ico`；删 `public/static/ueditor/third-party/jquery-1.10.2.min.map`；无表结构、无 PHP 改动）。**为什么**：审查报 `.htaccess` 被清成 0 字节，从版本库恢复后实测 `/.env` 仍返回 200 且下载 177 字节（与磁盘等大）、`/composer.json` 1545、`/WIKI.md` 344412——本机 80 端口由 **nginx 1.15.11** 提供服务，Apache 的 `.htaccess` 根本不被读取，vhost 在 `location /` 内 `include` 的项目根 `nginx.htaccess` 是空文件，等于四条拒绝规则一条都没生效。**怎么改**：把 `.htaccess` 里 `BEGIN fhx-deny-sensitive` 那段 mod_rewrite 规则等价翻译成 nginx 的 `if + return`（include 落在 `location /` 内部，nginx 不允许 `location` 嵌套，写不了 `location`）；匹配变量用 `$uri` 而不是 `$request_uri`，后者带查询串会把 `?back=/.env` 这类正常请求一起拦掉，而 Apache 的 `RewriteRule` 只匹配路径；点开头文件的规则扩到任意层级，覆盖 `/public/upload/.htaccess` 这类深度命中。**验证**：`nginx -t` 语法通过并 `-s reload`；`/.env`、`/composer.json`、`/WIKI.md`、`/docs/frontend/editor.md`、`/runtime/log`、`/.htaccess`、`/public/upload/.htaccess`、`/app/.htaccess`、`/nginx.conf`、`/think` 全部 404；功能侧未受影响——首页与 `/index.php` 200（10535 字节）、`/admin.php` 302、`/public/static/ueditor/ueditor.config.js` 200、改过的 `dialogs/image/image.html` 200、恢复的 ico 200（17370）；带 `?back=/.env&f=WIKI.md` 的请求仍 200，确认没误拦。**未做 / 范围外**：`.php` 请求命中的是 vhost 里另一条 `location ~ \.php(.*)$`，本文件拦不到，实测 `/vendor/autoload.php` 200、`/app/admin/controller/Ajax.php` 500、`/build.php` 200（都是空响应、不泄源码，但源码目录与上传目录里的 `.php` 仍会被 FPM 执行），要彻底堵住需在 vhost 的该条 `location` 之前加一条 deny `location`，属服务器配置改动、待确认；`public/nginx.htaccess` 仍是 0 字节（没有任何 vhost 引用它）；ico 恢复是因为库内 `system_uploadfile` id=2 仍指向它，map 删除是因为它只是 `jquery-1.10.2.min.js` 里 `//@ sourceMappingURL` 注释的目标，删掉无运行影响。**版本号**：`config/version.php` 的 `version` 0.1.0 → 0.1.1、`build` 改为当次完成时间，一并覆盖上一条上传行为改动（两轮都改了框架行为，上一个 commit 未升版）。 |

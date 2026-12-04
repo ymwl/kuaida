@@ -61,12 +61,12 @@ ea.api.editor(container)
 | 键 | 值 | 影响 |
 |---|---|---|
 | `UEDITOR_HOME_URL` / `UEDITOR_ROOT_URL` | `CONFIG.MY_PUBLIC + "/static/ueditor/"` | 主题、语言、图表等静态资源根 |
-| `serverUrl` | `CONFIG.MODULEURL + '/ajax/uploadUeditor'` | **唯一的服务端出口**，见第七节 |
+| `serverUrl` | `CONFIG.MODULEURL + '/ajax/uploadUeditor'` | **唯一的服务端出口**，见第六节 |
 | `lang` | `CONFIG.LANG=='zh-cn' ? 'zh-cn' : 'en'` | 与时间控件的判断方向相反，见 3.3 |
 | `initialFrameWidth` | `"100%"` | 占满容器 |
 | `initialFrameHeight` | `"200"` | **textarea 上的 `style="height:500px"` 会被忽略**：ueditor 只在 `initialFrameHeight` 为空时才读容器高度，并且会显式清空 `holder.style.height`（[ueditor.all.js:29479-29491](../../public/static/ueditor/ueditor.all.js#L29479-L29491)）。想加高只能初始化后调 `setHeight()`，见第五节 |
 | `toolbars` | `defaultToolbars`（默认工具栏，三行） | 元素没配 `data-toolbars` 时用这一套：常规排版 + 有序/无序列表、四种对齐、图片居中、单图/多图上传、视频 + 表格（插入/删除行列表格、合并拆分单元格）。不再走 `ueditor.config.js` 的全集（那套还含 `help` 跳外站、`charts`、`drafts`、`wordimage`、`snapscreen`、`scrawl`、浏览/打印）。见 3.2 |
-| `filterMode: false`、`disabledInputFilter: true`、`filterRules: {}`、`removeEmptyTags: false`、`autoClearEmptyNode: false`、`allowDivTransToP: false`、`autoTransWordToList: false` | —— | **XSS/标签过滤全部关闭**，粘贴什么就存什么。安全结论见第八节 |
+| `filterMode: false`、`disabledInputFilter: true`、`filterRules: {}`、`removeEmptyTags: false`、`autoClearEmptyNode: false`、`allowDivTransToP: false`、`autoTransWordToList: false` | —— | **XSS/标签过滤全部关闭**，粘贴什么就存什么。安全结论见第七节 |
 | `disabledTableFilter: true`、`disabledTableInTable: false` | —— | 允许表格嵌套 |
 | `autoFloatEnabled: false`、`autoHeightEnabled: false` | —— | 工具栏不跟随滚动、高度不自增 |
 | `wordCount: false`、`pasteplain: false`、`retainOnlyLabelPasted: false`、`autoClearinitialContent: false`、`initialContent: ""`、`pageBreakTag: "_ueditor_page_break_tag_"`、`charset: "utf-8"` | —— | 常规 |
