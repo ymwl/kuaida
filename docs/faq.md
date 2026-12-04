@@ -64,8 +64,9 @@
 按顺序判：
 
 1. **站点根有没有指到 `public/`**？指到项目根时 `/admin.php` 走的是根入口（行为不同，见 1.4 与 3.4）；
-2. 伪静态是否生效：仓库自带 `htaccess-nginx` / `htaccess-apache` / `htaccess-iis`（根目录与 `public/` 各一套）
-   与 `nginx.conf` 样例；
+2. 伪静态是否生效：Apache 直接用仓库自带的 `.htaccess` 与 `public/.htaccess`；nginx / IIS 把同名模板
+   `htaccess-nginx` / `htaccess-iis`（根目录与 `public/` 各一套）改成站点实际读取的名字再用；
+   站点配置文件（如 `nginx.conf`）属部署环境自身的东西，不随仓库分发；
 3. 用 `index.php?s=` 兼容模式访问一下：能通 = 重写问题，不能通 = 路由/应用问题。
 
 ### 1.4 CSS/JS 全 404，URL 里多了一截 `/public`

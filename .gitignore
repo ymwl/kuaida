@@ -24,6 +24,14 @@ desktop.ini
 /.qoder/
 /.githooks/
 
+# ---------- 本地 Web 服务器配置 ----------
+# 站点根直指项目根还是 public/、用 Apache 还是 nginx，每台机器都不一样；
+# 这几个文件由部署环境或面板生成/改写，仓库不分发，本地改动也不回传。
+# （.htaccess 与 public/.htaccess 例外：它们随仓库分发，本地改动靠 skip-worktree 挡住）
+/nginx.htaccess
+/public/nginx.htaccess
+/nginx.conf
+
 # ---------- 安装向导与框架在运行时生成的文件 ----------
 # install.lock：本机已装标记，带上去别人就走不了安装向导
 # addons.php / addons.php.lock：插件清单，随插件装卸自动重写
