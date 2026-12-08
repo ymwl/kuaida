@@ -10,7 +10,7 @@ keywords: 列表,表格,表单,字段,控件,后台页面,增删改查,CRUD,导�
 动手前按顺序读：
 
 1. `docs/fhx/fields.md`——字段怎么声明、有哪些类型。
-2. `docs/frontend/` 目录——列表、表单、搜索区的渲染约定。
+2. `docs/frontend/table.md`（列表）、`docs/frontend/form.md`（表单与评分、拖拽字段）、`docs/frontend/basics.md`（前端基础与属性速查）——列表、表单、搜索区的渲染约定。
 3. `docs/curd/table-spec.md`——建表与字段规范（长度、默认值、时间字段）。
 
 写的时候守这几条：

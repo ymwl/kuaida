@@ -1,7 +1,7 @@
 # AGENTS.md —— 本项目的 AI 协作约定
 
 > 本文件面向所有使用者：把本框架部署到自己站点的人，以及想给项目提改动的贡献者。
-> 只写**每次都必须遵守**的硬约束；详细用法见 [WIKI.md](WIKI.md) 与 [docs/](docs/README.md)，
+> 只写**每次都必须遵守**的硬约束；详细用法见 [docs/](docs/README.md)（按主题分册）与 [WIKI.md](WIKI.md)（改哪块看哪一篇的地图 + 跨领域硬事实），
 > 插件开发规则见 [addons/README.md](addons/README.md)。
 >
 > 维护本仓库源码的内部开发者另有内部约定（发版、自有依赖包、密钥钩子等），存放在
@@ -43,7 +43,7 @@
 - `edit` 只替换唯一片段，避免整文件覆盖；**已存在的文件禁止 `write`/`mode=write` 整体覆盖**（唯一例外：新建文件）。确需整文件重写时必须先重新读取磁盘、说明理由并取得用户确认。
 - 写入后必须重新读取目标文件并核对关键行与 hash/mtime，确认没有覆盖用户的手改。
 - 改 PHP 后必须 `php -l`；改后台/插件 JS 必须保持 ES5（禁尾逗号、禁 `let/const/箭头函数/模板字符串`、保留字属性用 `obj["class"]`）。
-- 改行为必须同步文档：项目级写 [WIKI.md](WIKI.md)，插件框架级规则写 [addons/README.md](addons/README.md)，某个插件自己的业务规则写该插件的 `README.md`、版本记录写它的 `CHANGELOG.md`。改完跑 `php think doc:check` 检查链接、行号与锚点。
+- 改行为必须同步文档：主题细节写 [docs/](docs/README.md) 对应篇（[WIKI.md](WIKI.md) 只同步地图与跨领域硬事实），插件框架级规则写 [docs/addons/](docs/addons/dev.md) 三篇与 [addons/README.md](addons/README.md) 的索引，某个插件自己的业务规则写该插件的 `README.md`。**版本过程记录不再单开文件**（`CHANGELOG.md` 已停用）：改动历史由 git 提交说明承担，写清「为什么改、定下什么判据」。改完跑 `php think doc:check` 检查链接、行号与锚点。
 
 **代码检索顺序（顺着调用链读，不横向铺开）**
 
@@ -55,13 +55,13 @@
 **权威源（先分清是“查”还是“改”）**
 
 - 表结构、字段类型与注释、索引：以数据库现场查询为准，不要读 `install.sql` 反推。
-- **插件的框架级规则**（目录约定、安装 / 卸载 / 升级、`file_map.json` / `db_map.json` 账本、打包发版）：以 [addons/README.md](addons/README.md) 为准，动 `addons/` 下任何文件前先读它。
+- **插件的框架级规则**（目录约定、安装 / 卸载 / 升级、`file_map.json` / `db_map.json` 账本、打包发版）：以 `docs/addons/` 下三篇（`dev.md` 怎么写、`upgrade.md` 升级与打包、`use.md` 后台操作）为准；[addons/README.md](addons/README.md) 是它们的索引与坑清单。动 `addons/` 下任何文件前先读。
 - 插件菜单：以 `addons/{name}/menu.php` 为准；库里 `auth_rule` 只是安装后的投影，改文件不重装不生效。
-- 业务口径、判定顺序、踩过的坑：以插件目录内的 `README.md` 为准；**版本过程记录（每版改了什么、当时怎么验证、当年怎么回退）在插件 `CHANGELOG.md`**，不作为现行依据，只在追溯历史时按需读那一段，不要整读。判现状只读 `README.md`。
+- 业务口径、判定顺序、踩过的坑：以插件目录内的 `README.md` 为准，它是**唯一的现行依据**。**不要去找 `CHANGELOG.md`**（该做法已于 2026-12-04 停用）：某处为什么这么改，查 git 提交说明；更早的历史归档在站点 `runtime/backup/docs/`，只在追溯时按需读那一段，不要整读。
 - **怎么写才符合本项目**（字段声明、表格/表单渲染、建表规范、插件结构）：先查 `docs/fhx/fields.md`、`docs/frontend/`、`docs/curd/table-spec.md`、`docs/addons/dev.md`，不要按通用 ThinkPHP 习惯自己发挥。
 - **交付物不等于参考资料**：`install.sql` 在“看现状”时不读，但**新增表必须改它**（安装时真的执行，且强制 `addon_{name}_` 前缀校验）；同时补 `uninstall.sql` 与 `db_map.json` 的表名清单。
 - 二开不走安装流程，账本不会自动更新：新增/删除文件要手工补登或移除 `file_map.json` 条目；代码只维护宿主一份（`app/…`、`public/…`），**不要回写插件目录镜像**——那边不保留 `app/`、`public/`，只有要单独发插件 ZIP 时才临时重建。
-- **引用插件产物文件时不给路径链接**：插件代码装在项目根（`app/…`、`public/…`），卸载时由框架搬回 `addons/{name}/`，同一条路径只在一种安装状态下存在——写成链接必然随装/卸变坏（`php think doc:check` 会把它归为「插件产物」提示）。固定写法是纯文本 + 两态说明，如「`app/service/ai/AiAgent.php`（随 `aiassistant` 插件安装写入，未装插件时不存在）」；宿主自有文件与插件目录里的 `README.md` / `CHANGELOG.md` 照常给链接。
+- **引用插件产物文件时不给路径链接**：插件代码装在项目根（`app/…`、`public/…`），卸载时由框架搬回 `addons/{name}/`，同一条路径只在一种安装状态下存在——写成链接必然随装/卸变坏（`php think doc:check` 会把它归为「插件产物」提示）。固定写法是纯文本 + 两态说明，如「`app/service/ai/AiAgent.php`（随 `aiassistant` 插件安装写入，未装插件时不存在）」；宿主自有文件与插件目录里的 `README.md` 照常给链接。
 
 ### 3.3 两段式写操作
 

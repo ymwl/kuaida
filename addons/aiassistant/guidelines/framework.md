@@ -3,7 +3,7 @@
 > 本文件随 aiassistant 插件走（`addons/aiassistant/guidelines/`），未安装该插件时不存在。
 > 装载方式：`AiAgent` / `ModelingAgent` 的 `appendPackagedGuidelines()` 把本文件拼在系统提示词最前，同目录的 `tools.md`、`data-scope.md` 拼在后面、优先级更高。
 > 本文件只写**所有 AI 都适用的项目通用规矩**；助手自己的工具用法与写操作口径写 `tools.md`，不要往这里加。
-> 内容与根目录 `AGENTS.md` 第 1 节是同一份规矩的两处抄本，改表前缀、时间字段类型、JS 兼容这几条时两边一起改。
+> 内容与根目录 `AGENTS.md` 第 1 节是同一份规矩的两处抄本（本文件已随每轮对话全量注入，不必再去读根目录那份，读文件工具也到不了根目录），改表前缀、时间字段类型、JS 兼容这几条时两边一起改。
 
 **不要套用通用 ThinkPHP 约定**，一切以下列为准。
 

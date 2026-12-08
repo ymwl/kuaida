@@ -218,3 +218,34 @@ webuploader 的 `chunked:true` 是**常开**的（[827 行](../../public/static/
 - [ ] 站点 web 根不指向 `public/` 时，页面注入 `window.CONFIG.MY_PUBLIC`，
       否则 `/upload/...` 这类绝对路径的预览图会 404（[82-92 行](../../public/static/fhx/fhx-ui.js#L82-L92)）。
 - [ ] 没有自认为「前台该复用后台 `ea`」的假设：`ea.*` 只在后台页面存在。
+
+## 十、下拉组件化后的错误标红位置（容易做错）
+
+内核把原生 `<select>` 隐藏，在其后插入 `class="fhx-select"` 容器用 xm-select 重绘：页面若需错误标红，样式必须挂到相邻的 `.fhx-select` 容器上（挂在原生 select 上看不见）；`formcollect` 表单脚本的 `errorTarget()` 就是这么做的（该脚本随插件包走，不在磁盘时以上述容器结构为准）。
+
+空值 `option`（`value=""`）的文本自动成为占位提示（xm-select 的 `tips`）；带 `multiple` 的 select 自动切多选。其余属性（`data-toggle="select"` / `data-search="0"`）与降级行为见本篇第三、六节。
+
+## 十一、编写前台页面 / 插件的守则
+
+1. 页面**只引一行** `fhx-ui.min.js`（控件全用属性声明，不在业务 JS 里手写 `layui.use` / `laydate.render`）；源码 `fhx-ui.js` 改动后必须 `php think min -r js` 重新生成压缩版，页面不得直接引源码。动态拼接的 DOM 用 `fhx.reload(container)` 重扫。
+2. 语法层的保守写法与兼容下限见本篇第八节；需要旧内核自检时按 [ES5 / IE8 语法红线](es5.md) 第三节的 cscript 三步法（原 `.tmp_verify\es5check.js` 已不在仓库，不要再去跑它）。
+3. 取值只认 `fhx.value(el)`：select 优先取组件值（多选拼逗号串），rate 取回写值，其余取原生 value。**不要自己判断元素类型取值**；对外只有 `fhx.listen` / `fhx.reload` / `fhx.value` / `fhx.version` 四个成员，见本篇第五节。
+
+## 十二、站点首页与根地址归属
+
+框架自带一个前台首页，纯净安装（没有插件占用根地址）时，打开站点根地址看到的就是它。
+
+| 项 | 内容 |
+|---|---|
+| 入口 | `app/index/controller/Index.php::index()` + `app/index/view/index/index.html` |
+| 标题与品牌 | 后台「系统设置 → 基础配置」的网站名称、网站图标 |
+| 公告 | 同页「公告」；留空则整块不渲染 |
+| 页脚 | 同页「Copyright」；另支持一条 `field=icp` 的配置项显示备案号（不建就一直不显示） |
+| 安全边界 | 不输出任何后台地址，也不放「进入后台」按钮：后台入口 `/admin.php` 只由管理员告知 |
+| 样式 | 全部内联在模板里，不引 layui / fhx-ui；手机端单列 |
+
+同一份模板两种身份：站点名还是默认的「符号象快搭系统」时它就是产品首页；客户把网站名称改成自家系统名，它就是客户自己的首页。文案不出现产品名，避免客户站点替框架打广告。
+
+**根地址归属先到先得**：插件在后台「伪静态」里把 `/` 指向插件动作后，根地址归该插件，本首页只在没被占用时生效；此时 `/index` 或 `/index/index/index` 仍可打开框架首页。要让框架首页回到根地址，到后台把该插件的 `/` 规则改到别的路径并保存——规则以 `config/addons.php` 的投影为准，直接改插件 `config.php` 不生效。某个插件出厂把哪些路径挂到自己的页面上，写在该插件目录的 `README.md` 里，本篇不记（现场以 `config/addons.php` 的 `route` 为准，不要拿文档里的一句话当判据）。
+
+> 相关文件：`app/index/controller/Index.php`、`app/index/view/index/index.html`、`public/static/fhx/fhx-ui.js`、`public/static/fhx/fhx-ui.min.js`

@@ -104,6 +104,38 @@ CREATE TABLE `ymwl_crm_customer` (
 
 > MySQL 的 DDL 会隐式提交：事务只能回滚 DML。脚本失败后必须人工核对残留表 / 残留列。
 
+## 存储引擎与行格式
+
+**约定：站内所有表一律 InnoDB，任何建表语句都必须显式写 `ENGINE=InnoDB`。**
+
+| 要点 | 说明 |
+|---|---|
+| 为什么不用 MyISAM | ① 它不参与事务（“要么全成、要么全撤销”那套机制对它无效），`Db::startTrans()` 罩不住：插件安装 / 卸载写 `auth_rule`、新建查询表写 `system_field` 时报错回滚不掉，会留下半截数据；② 写入锁整张表；③ 异常断电容易出现“表已损坏需要 repair”。而项目没用到 MyISAM 的任何独有能力（全库无 `FULLTEXT` 全文索引、无空间索引、无 `REPAIR TABLE`），InnoDB 从 MySQL 5.6 起支持全文索引、5.7 支持空间索引，MySQL 8.0 起官方系统表也已全部转成 InnoDB。 |
+| 为什么必须显式写引擎 | 部分环境的服务端默认引擎不是 InnoDB（实测开发机 MySQL 5.7.26 的 `default_storage_engine` 就是 MyISAM），漏写就自动掉回 MyISAM。 |
+| 行格式 | 统一 `ROW_FORMAT=DYNAMIC`。InnoDB 只支持 REDUNDANT / COMPACT / DYNAMIC / COMPRESSED，写 `FIXED` 会报 1478。 |
+| 长索引注意 | utf8mb4 下 `varchar(200)` 的索引要 800 字节，老的 COMPACT 行格式或 MySQL 5.6（`innodb_large_prefix=OFF`）上限 767 字节会报 1071；保持 DYNAMIC 即可（上限 3072），必要时改用前缀索引。 |
+| 建模器 | `system_model.engine` 列默认值与新模型默认都是 InnoDB；下拉里保留 MyISAM 仅供老库手工回退，不要当默认选。 |
+| 存量站点升级 | **不提供独立 SQL 文件**（早前文档引用的 `docs/sql/upgrade-engine-innodb.sql` 已不存在）。要转存量库时按本节口径现场生成并执行：预览 → 生成 `ALTER TABLE ... ENGINE=InnoDB, ROW_FORMAT=DYNAMIC` → 元数据校正（`system_model.engine`）→ 验收；表名全部从 `information_schema` 反推，不依赖表前缀，执行前必须备份目标表。 |
+
+适用文件：`app/install/data/web.sql`、后台建模器 `app/admin/model/traits/ModelHandle.php`、插件动态建表（如 `addons/dchaxun/fun.php`——该路径随 `dchaxun` 插件走，插件未安装时不存在；`addons/` 下有哪些目录随安装卸载变化，引用前先扫目录）。
+
+## 备份与还原
+
+> 定位：宿主**没有任何备份 / 还原功能**，后台也没有相关按钮。唯一那套表级备份工具 `db_backup` 属开发工具集 `ymwl/think8-mcp`，客户现场拿同一份源码是找不到它的。因此对外说明与实施培训一律按下面几种外部做法讲，不要让客户以为后台能备份。
+
+| 怎么做 | 操作 | 适用 |
+|---|---|---|
+| 宝塔面板 | 「数据库」→ 目标库「备份」；还原在同一位置「导入」 | 有面板的服务器；可挂计划任务做定时备份 |
+| phpMyAdmin | 选中库 →「导出」→ 格式选 SQL → 执行 | 没有面板、只装了数据库管理工具；只备单表就在库里勾选那张表再导出 |
+| 命令行 | 整库：`mysqldump -u 用户名 -p 库名 > 库名.sql`；单表：把库名换成「库名 表名」；导入：`mysql -u 用户名 -p 库名 < 库名.sql` | 无面板的 Linux 服务器，可写进 crontab 定时执行 |
+| 客户端工具 | Navicat / DBeaver 右键库或表 → 转储 SQL 文件 | 运维人员本机操作 |
+
+三条口径：
+
+1. **动数据前先备份**，尤其是建表、加字段、批量改数据。建表与改结构属 DDL，会隐式提交，出错不能靠事务回滚，只能靠备份恢复。
+2. **备份文件含全站数据**（含管理员密码哈希），不要放在 `public/` 下，也不要随代码包或截图发给外部。
+3. 表前缀是 `ymwl_`，`mysqldump` 导出的是带前缀的真实表名，迁移到新库不需要额外改名。
+
 ## 事实来源
 
 `app/install/data/web.sql`、`config/database.php`、`app/admin/command/Curd/BuildCurd.php`、`app/service/FieldRenderService.php`、`app/common/model/TimeModel.php`、`addons/README.md`

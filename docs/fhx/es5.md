@@ -1,6 +1,6 @@
 # ES5 / IE8 语法红线
 
-> 事实来源：[WIKI.md 第十五节](../../WIKI.md)、[app/admin/command/Min.php:125-138](../../app/admin/command/Min.php#L125-L138)、
+> 事实来源：[app/admin/command/Min.php:125-138](../../app/admin/command/Min.php#L125-L138)、
 > [app/admin/command/Curd/templates/static/js.code](../../app/admin/command/Curd/templates/static/js.code)、
 > [app/admin/command/Curd/BuildCurd.php:1455-1460](../../app/admin/command/Curd/BuildCurd.php#L1455-L1460)、
 > [public/static/plugs/easy-admin/easy-admin.js](../../public/static/plugs/easy-admin/easy-admin.js#L826-L843)、
@@ -10,8 +10,7 @@
 
 ## 一、这条红线到底在约束什么
 
-约定原文在两处：[WIKI.md 第十五节](../../WIKI.md)（2026-11-10 起标题为「语法约定（建议检查，不是必过闸门）」），
-以及 [Min.php:125-133](../../app/admin/command/Min.php#L125-L133) 的压缩参数注释。三条禁令：
+约定原文：[Min.php:125-133](../../app/admin/command/Min.php#L125-L133) 的压缩参数注释，加上本篇第 1.1 节的优先级口径。三条禁令：
 **尾逗号**、**保留字做属性名**、**ES6 语法**。
 
 先做一次现实校准，避免把它当成「IE8 兼容承诺」：
@@ -187,7 +186,7 @@ return ea.table["switch"](data, option);
 | 引用点 | 原内容 | 实际状态 |
 |---|---|---|
 | [Min.php:131](../../app/admin/command/Min.php#L131) 注释 | 原写「语法层用 `.tmp_verify/es5check.js` 验证」 | 文件不存在；注释已改指向本篇第三节，并明写「不要再按那条命令执行」 |
-| [WIKI.md 第十五节](../../WIKI.md) | 原 `cscript //nologo //E:JScript .tmp_verify\es5check.js xxx.js` | 直接跑会报「找不到脚本」；该段已换成 3.2 的三步法 |
+| 原 `WIKI.md` 第十五节（该文件现只留地图，正文已并入本篇） | 原 `cscript //nologo //E:JScript .tmp_verify\es5check.js xxx.js` | 直接跑会报「找不到脚本」；该段已换成后面 3.2 的三步法 |
 | `.tmp_verify/` 目录本身 | —— | **不存在**（全盘含隐藏项检索 `es5check*` 命中 0），且仓库根目录不是版本库，无从回退 |
 
 结论：**直接照下面这套不依赖任何外部文件的做法走**——它做的正是原闸门做的事，
@@ -214,7 +213,7 @@ Remove-Item $dst
 > 奇数字节会吞掉收尾引号，报出**假**的「未结束的字符串常量」。
 > 本手册编写时实测踩过：`fhx-ui.js` 用管道法转码后报 `ok.js(226, 48) 未结束的字符串常量`，
 > 改用上面的 `[IO.File]` 显式编码后同一文件干净通过。
-> 这正是 [WIKI.md 第十五节](../../WIKI.md) 要求「先转 UTF-16LE」的同一个原理的上半段。
+> 这正是本篇 3.2 节要求「先转 UTF-16LE」的同一个原理的上半段。
 
 ### 3.3 判读规则（实测）
 
@@ -476,7 +475,7 @@ uglify 从 AST 重新打印代码，不会在最后一个属性后面补逗号�
 
 | 前提 | 建议动作 |
 |---|---|
-| 旧内核彻底不管（符合当前口径的默认选择） | ✅ **文档口径已同步（2026-11-10）**：[WIKI.md 第十五节](../../WIKI.md) 已从「es5check 必过」降级为「建议检查，不是必过闸门」并补上优先级口径；[Min.php:131](../../app/admin/command/Min.php#L131) 指向不存在脚本的注释已改指向本篇第三节。存量可以不动——`layui.min.js` 已经先把旧内核堵死了，清与不清都不可能在旧内核跑起来。`keep_quoted_props` / `arrows=false` 保留（成本为零、对新浏览器无影响） |
+| 旧内核彻底不管（符合当前口径的默认选择） | ✅ **口径已定**：本篇第 1.1 节写的是「现代浏览器必须可用、PC 旧内核只是尽量」，es5check 闸门为「建议检查，不是必过闸门」；[Min.php:131](../../app/admin/command/Min.php#L131) 指向不存在脚本的注释已改指向本篇第三节。存量可以不动——`layui.min.js` 已经先把旧内核堵死了，清与不清都不可能在旧内核跑起来。`keep_quoted_props` / `arrows=false` 保留（成本为零、对新浏览器无影响） |
 | 想恢复闸门（为了旧 WebView 环境兼容下限） | 生成器源头已修（见 5.4），**增量已止住** → 再把 5.2 的 15 处机械替换成方括号形式 → 最后按 5.1 A 表逐文件删**对象**尾逗号；**每改一个文件跑一次 cscript**，直到输出变成「运行时错误」。注意：这只能保证**自研 JS** 语法干净，**不代表后台能在 IE8 打开** |
 | 只想要「不再变差」 | ✅ **已完成**（2026-11-10）：只改生成器（`js.code` 两行 + `BuildCurd.php` 三行），存量维持现状，新代码从此干净 |
 

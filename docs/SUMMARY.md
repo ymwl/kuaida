@@ -11,6 +11,7 @@
   * [上线安全手册](intro/launch-safety.md)
   * [系统架构](intro/architecture.md)
   * [数据库规范](intro/db-spec.md)
+  * [错误页面与调试开关](intro/error-page.md)
 
 * [命令行 CURD](curd/command.md)
   * [CURD 命令大全](curd/command.md)
@@ -37,6 +38,7 @@
   * [上传组件](frontend/upload.md)
   * [时间控件](frontend/date.md)
   * [富文本编辑器](frontend/editor.md)
+  * [后台视觉主题与手机端适配](frontend/theme.md)
 
 * [插件功能](addons/use.md)
   * [插件使用](addons/use.md)
@@ -45,11 +47,15 @@
 
 * [符号象特有机制](fhx/fields.md)
   * [自定义字段渲染 FieldRenderService](fhx/fields.md)
+  * [快搭：模型管理生成页面](fhx/model-builder.md)
   * [前台声明式渲染 fhx.listen()](fhx/front-ui.md)
   * [验证码统一出口 /captcha](fhx/captcha.md)
   * [Excel 导出](fhx/excel.md)
   * [AI 助手与 MCP 工具](fhx/ai-mcp.md)
   * [压缩构建](fhx/build.md)
   * [ES5 / IE8 语法红线](fhx/es5.md)
+
+* [工具](tools/doc-check.md)
+  * [文档体检 doc:check](tools/doc-check.md)
 
 * [常见问题](faq.md)

@@ -10,6 +10,8 @@
 
 本篇是**开发规约 + 每个文件怎么写**。运行时行为（点按钮发生什么）见 [插件使用](use.md)，升级包见 [升级包与补丁](upgrade.md)。
 
+第一次写插件？先看文末 [附：四步跑通一个最小插件](#minimal-walkthrough)，跑通流程再回头读各节。
+
 ## 一、动手前必须记住的三条约定
 
 1. **安装是「移动」而不是复制**：`addons/{name}/app/` 里的文件装完就没了（被移到项目 `app/`，
@@ -188,8 +190,19 @@ return [
 | `plugin` 由系统写入 | 别自己在 `menu.php` 里写 `plugin` |
 | 禁用 ≠ 删除 | 禁用走 `setMenuStatus()`，只把 `status` 置 0；`menustatus` 不动 |
 | 新增动作必须补节点 | 后台是「没登记节点就拒绝」：非超管访问没节点的动作会被直接拦下（只有超管、`AuthService::PUBLIC_ACTIONS` 里的框架接口、`authopen=0` 的节点例外） |
-| 升级后跑一次体检 | `php think auth:check` 看未登记动作，`--sync` 按 `menu.php` 递归补齐（`addAddonMenu()` 遇到已存在父节点不往下走，子节点不会自动补） |
+| 升级后跑一次体检 | `php think auth:check` 看未登记动作；`--sync` 按 `menu.php` 补齐缺失节点，**只插不覆盖**。要按 `menu.php` 纠正已有节点的标题、父级、排序，走「禁用 → 启用」 |
 | 卸载会按 `plugin` 删节点 | 不要在 `uninstall.sql` 手写 `DELETE FROM ymwl_auth_rule`（前提是 `menu.php` 还在，见 [插件使用](use.md) 第七节） |
+
+> **安装与「启用」共用 `AddonService::addAddonMenu()`，2026-11-27 起改为按 `href` 认节点**
+> （[AddonService.php:24-65](../../app/admin/service/AddonService.php#L24-L65)）：命中既有节点时复用原编号，
+> 并把 `pid / href / plugin / title / icon / sort / menustatus` 纠正为 `menu.php` 的定义，然后**继续递归子节点**——
+> 所以升级新增的动作在「禁用 → 启用」时就能补进去，不必再靠 `auth:check --sync`。两个后果要知道：
+> ① 后台手工调过的排序与显示状态，会在下次启用插件时被 `menu.php` 覆盖；
+> ② 历史已产生的重复节点不会被自动清理，需人工核对
+> `SELECT id,pid,href,title,plugin FROM ymwl_auth_rule WHERE plugin='{name}' ORDER BY href,id`。
+>
+> 升级脚本走的是另一条路径 `updateMenu()`：定位条件是 `href + plugin + title` 三者一致，命中就完全不动，
+> 见 [升级包与补丁](upgrade.md) 第四节。
 
 > 已知缺陷：`is_nav = 0`（把菜单挂到「已装插件」父节点）时，`AddonService::addAddonManager()`
 > 读写的是不存在的 `menu_status` 列（[AddonService.php:84-108](../../app/admin/service/AddonService.php#L84-L108)）。
@@ -283,6 +296,8 @@ return [
 | 密钥标 `'secret' => true` | `config.php` 随包分发，设置页保存也会把表单值写回文件，所以密钥类配置项必须加这个标记：`addon:pack` 打包时会把该字段 `value` 清空（客户安装后自行填写）。读取侧按「插件配置优先、`.env` 仅作旧站兼容」，新站不要再把密钥写进 `.env`——站点根可能被当作网站根，`.env` 可被直接下载 |
 | `rewrite` 生效链 | 保存设置 / 启用插件 → 先 `assertRouteConflictFree()` 撞地址就拦下 → `AddonService::syncPluginRoutes()` **先清后写**（先删掉 `route` 中归属本插件的旧规则，再写入本次规则，后台删掉的地址会真正消失）→ 下次请求 `boot()` 注册。规则值必须是 `插件/控制器/操作` **三段**（`explode('/', $val)` 只取三段） |
 
+**`config/addons.php` 只有一个写盘出口**（框架不变量）：`AddonService::writeAddonsConfig()`。它写前 `unset` 掉 `hooks` 键（那是每请求由 `Service::autoload()` 重建的内存投影，不落盘），并在 `config/addons.php.lock` 上取 `flock` 独占锁把写入串起来——这个锁文件**恒为 0 字节、只作排队用**，别拿它的内容判状态，也别手工删。文件里只存 `autoload` / `route` / `service` 三类真配置。新增写盘路径必须走它；清路由只调 `syncPluginRoutes()`，不要再复制一份「按值前缀判归属」的循环（两份判定会漂移，历史上漏清过带前导斜杠与缺尾段的规则）。
+
 ## 八、代码往哪放
 
 | 目录 | 安装后位置 | 命名空间/引用方式 | 备注 |
@@ -293,12 +308,12 @@ return [
 | `controller/` | 不移动（插件自带前台） | `addons\{name}\controller\{Studly}` | 前台访问走 `/addons/{name}/{controller}/{action}`；控制器找不到时回退空控制器 `Error`（`config/route.php` 的 `empty_controller`） |
 | `view/` | 不移动 | 模板在 `addons/{name}/view/{controller}/{action}.html` | `Route::execute()` 会把 `view_path` 临时指到这里 |
 
-> **覆盖风险（与 [addons/README.md](../../addons/README.md) 的旧表述不同，以代码为准）**：
+> **覆盖风险（源码依据，不是推测）**：
 > 安装/升级调用的是 `moveBatch(..., 'overwrite' => true)`
 > （[AddonLifecycle.php:156-179](../../app/admin/service/AddonLifecycle.php#L156-L179)）。
 > `AddonFileManager::move()` 在 `overwrite=true` 时**不做冲突检测，直接 `unlink` 目标同名文件再 `rename`**：
 > 也就是说同名宿主文件会被**静默删除并覆盖**，不会报「File conflict detected」、也不会让整个安装失败。
-> 这条比旧文档写的更危险，因此「静态资源必须独立目录、`app/` 里不要放与宿主同名的框架文件」是硬约束，不是建议。
+> 这条比想象中更危险，因此「静态资源必须独立目录、`app/` 里不要放与宿主同名的框架文件」是硬约束，不是建议。
 > 只有 `overwrite=false` 的调用路径（不是插件安装）才会检测冲突并抛异常。
 
 ## 九、插件前台（controller/ + view/）
@@ -362,6 +377,29 @@ loadLang → autoload（扫钩子）→ loadFun → loadEvent → loadRoutes →
 | `service.json` | `json_decode` 后 `$app->bind()` | `{"app\\demo\\FooInterface": "addons\\demo\\service\\Foo"}` | 多个插件绑同一个接口 → 后加载者覆盖，`array_merge` 无提示 |
 | `addons/middleware.php` | **全局文件**（`addons/` 根下，不属于任何单个插件） | `return [ think\addons\middleware\... ]`，以 `route` 分组导入 | 二开新增它会影响所有插件，慎写 |
 
+### mcp_tools.php —— 向 MCP 申报工具
+
+插件若自带 MCP 工具类（实现 `ymwl\think8mcp\MCP\Tools\ToolInterface`），在**插件根目录**放 `mcp_tools.php` 申报，不要回头去改宿主 `config/mcp.php`。它**不走上面的加载链**，由 `app\mcp\McpToolRegistry` 在注册工具时读取：
+
+```php
+<?php
+
+return [
+    'custom'  => [                          // 外部 AI 客户端可调用；写操作走 plan/apply 两段式
+        \app\mcp\CreateTableTool::class,
+    ],
+    'in_site' => [                          // 只给站内 AI 助手用的只读/低风险工具
+        \app\mcp\WebSearchTool::class,
+    ],
+];
+```
+
+- **放插件根目录，不放 `app/`**：安装只搬 `app/`、`public/`，本文件留在插件目录充当申报单，**不进 `file_map.json`**；
+- **类名写「安装后的位置」**：工具类仍放插件 `app/mcp/` 下，装完落到宿主 `app/mcp/`，命名空间保持 `app\mcp\...`；
+- **生效条件**：注册器只登记「`info.json` 的 `install=1`」且「类文件真实存在」的申报项——卸载后工具自动从清单消失，宿主配置一行不改；
+- **装 / 卸后要重连**：正在运行的 MCP 客户端（IDE 工具面板等）重连一次才刷新工具清单；
+- 工具类本身的写法（两段式、禁 `echo` / `exit`、输出体量控制）见 [AI 助手与 MCP 工具](../fhx/ai-mcp.md)。
+
 ## 十一、事件钩子：注册、触发、消费
 
 ```php
@@ -394,12 +432,13 @@ $lists = Event::trigger('apiMenuItems', $admin);      // 需要数组时自己�
 > 键使用 `DIRECTORY_SEPARATOR` 分隔，**Windows 上落盘是反斜杠**；同一台机器上生成的账本换到 Linux 环境还原时，
 > 分隔符差异由 `moveBack()` 的路径拼接消化，不要手工改成混合写法。
 
-二开（在已运行的项目里直接改插件代码）四条规则（本仓库不保留镜像，只维护项目根一份）：
+二开（在已运行的项目里直接改插件代码）五条规则（本仓库不保留镜像，只维护项目根一份）：
 
 1. **修改**：只改宿主 `app/…`、`public/…`，不往插件目录复制；
 2. **补登**：在 `file_map.json` 的 `files` 加「相对项目根路径 ⇒ 相对项目根路径」，两侧同构、按字母序插入，已有条目不要改；
 3. **删除**：宿主文件与账本条目**两处一起删**；只删账本 → 卸载时漏搬、残留；只删文件 → 卸载时搬一个不存在的文件，账本从此不可信；
 4. **建表**：新表在 `db_map.json` 的 `tables` 里补名（**不带** `ymwl_` 前缀）。
+5. **搬家**（文件在宿主内换位置）：账本的**键与值一起改到新路径**，否则卸载按旧路径搬不到文件、留下残留。例：后台 JS 从 `public/static/addons/{name}/admin/` 挪到 `public/static/admin/js/{name}/`。
 
 自检两条：账本每个值在项目根存在；宿主里没有漏登的插件文件（键在插件目录不存在是正常态）。
 
@@ -442,6 +481,125 @@ $lists = Event::trigger('apiMenuItems', $admin);      // 需要数组时自己�
 | 补丁锚点未找到 | `patches` 的 `anchor` 与目标文件不匹配 | 见 [升级包与补丁](upgrade.md) |
 | 前台 `/addons/demo/index/index` 404 | 从 `admin.php` 访问；或控制器不在 `addons/demo/controller/`；或插件被禁用 | 见 [插件使用](use.md) 第八节 |
 | 钩子完全不生效 | 插件停用（v1.2.7 起停用即不注册钩子）；或 `info.json` 的 `install` 为 0 | 启用插件；再看方法名是否与基类重名 |
+
+## 附：四步跑通一个最小插件 <a id="minimal-walkthrough"></a>
+
+首次写插件建议先按这个顺序跑通，再回头读各节细节。示例插件名 `demo`：一个后台菜单、一张表、一个列表页。
+
+### 第 1 步：建目录，写 info.json
+
+```
+addons/demo/
+├── info.json
+├── Plugin.php
+├── install.sql
+├── uninstall.sql
+└── app/                     ← 只有「还没安装的包」才在这里放源码
+    ├── controller/Demo.php          前台控制器
+    ├── model/Demo.php               模型
+    ├── admin/controller/Demo.php    后台控制器
+    └── admin/view/demo/index.html   后台模板
+```
+
+```json
+{
+    "name": "demo",
+    "title": "示例插件",
+    "description": "一句话说明这个插件解决什么问题",
+    "website": "http://example.com/",
+    "status": 0,
+    "install": 0,
+    "is_set": 0,
+    "is_hook": 0,
+    "is_admin": 1,
+    "is_index": 0,
+    "author": "you@example.com",
+    "version": "1.0.0",
+    "build": "2026-12-04 10:00:00",
+    "require_framework": "ymwl/think8-addons >=1.0"
+}
+```
+
+`install` 必须是 0（装完由系统写 1）；`version` 不能为空，空的打包命令直接拒；`is_admin` / `is_index` 表示有没有后台、前台部分。字段细节见第四节。
+
+### 第 2 步：写 Plugin.php 与两段 SQL
+
+```php
+<?php
+
+namespace addons\demo;
+
+use think\addons\Plugin as BasePlugin;
+
+class Plugin extends BasePlugin
+{
+}
+```
+
+空类就够跑通。**除基类已有方法外，每个 public 方法都会被当成事件钩子**（第十一节），别随手加。
+
+install.sql 用反引号里开头的 `ymwl_` 当占位前缀，表名必须是 `addon_demo` 或 `addon_demo_*`；换行会被去掉，块注释不剥离：
+
+```sql
+CREATE TABLE IF NOT EXISTS `ymwl_addon_demo` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `title` varchar(100) NOT NULL DEFAULT '' COMMENT '标题',
+  `create_time` datetime DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='示例插件';
+```
+
+uninstall.sql 只放自己的表：`DROP TABLE IF EXISTS `ymwl_addon_demo`;`（没有自己的表就不用建这个文件）。
+
+### 第 3 步：写 menu.php 与后台控制器
+
+```php
+<?php
+
+return [
+    [
+        'pid'        => 0,
+        'href'       => 'demo',
+        'title'      => '示例插件',
+        'icon'       => 'fa fa-cube',
+        'menustatus' => 1,
+        'sort'       => 0,
+        'sublist'    => [
+            [
+                'href'       => 'demo.index/index',
+                'title'      => '列表',
+                'icon'       => 'fa fa-list',
+                'menustatus' => 1,
+                'sort'       => 0,
+                'sublist'    => [
+                    ['href' => 'demo.index/add',    'title' => '添加', 'icon' => 'fa fa-plus',   'menustatus' => 0, 'sort' => 0],
+                    ['href' => 'demo.index/edit',   'title' => '编辑', 'icon' => 'fa fa-pencil', 'menustatus' => 0, 'sort' => 0],
+                    ['href' => 'demo.index/delete', 'title' => '删除', 'icon' => 'fa fa-trash',  'menustatus' => 0, 'sort' => 0],
+                ],
+            ],
+        ],
+    ],
+];
+```
+
+两条最容易踩的：字段是 `menustatus`，不是 `menu_status`；每个要访问的后台动作都得有节点（`menustatus=0` 表示只当权限、不进菜单），漏了非超管会直接 403。见第五节。
+
+控制器放哪、命名空间怎么写，按第八节的映射表；后台模板按后台常规写法放在 `app/admin/view/demo/index.html`。
+
+### 第 4 步：打包 → 安装 → 验收
+
+```bash
+php think addon:pack demo
+```
+
+产物在 `runtime/tmp/package/demo-1.0.0-<时间戳>.zip`（详见 [升级包与补丁](upgrade.md) 第十三节）。后台「插件管理」上传安装 → 启用，然后验收四件事：
+
+1. 左侧菜单出现「示例插件」，列表页能打开；
+2. `ymwl_addon_demo` 表已建好；
+3. `addons/demo/file_map.json`、`db_map.json` 已生成，且插件目录里**没有**多出 `app/`、`public/` 镜像；
+4. 停用后菜单消失、再启用又回来（顺带验证节点幂等）。
+
+跑通之后改代码：**只改宿主那份** `app/…`、`public/…`，新增文件补登 `file_map.json`（第十二节），不要往 `addons/demo/` 里再放一份。
 
 ---
 

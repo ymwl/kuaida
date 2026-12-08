@@ -434,7 +434,7 @@ if (!in_array($appName, ['index'])) {
 | 2 | `Captcha::$expire = 1800` 从未被 `check()` 读取 | 通道 A 有效期 = Session 有效期 | [验证码统一出口](fhx/captcha.md) 第五节 |
 | 3 | ThinkPHP 字段缓存（`fields_cache=true`）的写键由框架决定，为 `主机_端口|库名.表名`（[PDOConnection.php:338-341](../vendor/topthink/think-orm/src/db/PDOConnection.php#L338-L341)）；旧版 `extend/tools/Cache.php` 的 `Cache::zdy_fields()` 及其 `{table}_fields_{md5(...)}` 键已于 2026-12-03 整体删除，现在只剩框架这一条 | ✅ `Fields` 与 `Models` 的改表结构分支统一调 `clear_table_fields_cache()` 精确刷新本表（不再整池清）；手工改表仍需手动清 | [自定义字段渲染](fhx/fields.md) 第九节 |
 | 4 | ✅ 已消除：`empty_controller` 曾两处取值不同（`config/app.php` 写 `EmptyController`、[config/route.php:24](../config/route.php#L24) 写 `Error`） | 现在只在 `config/route.php` 保留一份（`Error`），`app.php` 那条已删；项目里没有 `Error.php`，控制器不存在直接 404；`app/admin/controller/EmptyController.php` 已作为死代码整体删除 | [系统架构](intro/architecture.md) |
-| 5 | [WIKI.md 第十五节](../WIKI.md) 与 `Min.php` 注释曾让你跑 `.tmp_verify/es5check.js`，**该文件与目录都不在仓库里** | ✅ 两处指引已于 2026-11-10 改掉（WIKI 里换成可直接复现的 cscript 三步法，Min.php 注释改指向文档） | [ES5 / IE8 语法红线](fhx/es5.md) 第三节 |
+| 5 | 旧版项目手册第十五节与 `Min.php` 注释曾让你跑 `.tmp_verify/es5check.js`，**该文件与目录都不在仓库里** | ✅ 两处指引已改掉（手册那段已并入 [ES5 / IE8 语法红线](fhx/es5.md) 3.2 的可复制三步法，Min.php 注释改指向文档） | [ES5 / IE8 语法红线](fhx/es5.md) 第三节 |
 | 6 | `Min.php` 声明了 `-m / -o / -d` 三个选项，`execute()` **一个都不读** | 只有 `-r js\|css\|all` 有效 | [压缩构建](fhx/build.md) 第一节 |
 | 7 | `Min.php` 里的 `$nodeExec`、`writeToFile()`、`getStub()`、`Min/stubs/*`、`Min/r.js` 全是**死代码** | 别按它们推断行为 | [压缩构建](fhx/build.md) 第 1.4 节 |
 | 8 | `config/version.php` **已无 `secret` 键**（全仓含 `vendor/` 检索 `VERSION_SECRET` / `version.secret` 命中 0，该文件现在只有 3 行）；旧版文档说的「硬编码兜底密钥」已随该键一起移除 | 不需要再配 `.env` 的 `VERSION_SECRET`，读不到它也不是故障；升级与授权实际上报哪些字段见右列 | [压缩构建](fhx/build.md) 第三节 |

@@ -73,7 +73,7 @@ php think curd -t crm_customer
 
 | 环节 | 产物 |
 |---|---|
-| 新增 / 编辑表单 | `<input data-toggle="tableSelect" data-source="crm.customer/index" ...>`：点开弹窗，可搜索、可翻页选一行，提交的是 id（由 `ea.listen()` 接管，见 [ea.listen() 声明式渲染](../../WIKI.md#admin-ui)） |
+| 新增 / 编辑表单 | `<input data-toggle="tableSelect" data-source="crm.customer/index" ...>`：点开弹窗，可搜索、可翻页选一行，提交的是 id（由 `ea.listen()` 接管，见 [必看基础信息](../frontend/basics.md)） |
 | 编辑回显 | 覆盖 `edit()`：GET 时用 `relationRowText()` 查出名称，塞进 `data-value-text`，否则框里只有数字 |
 | 列表 | 列定义带 `templet: function(d){return d.xxx_id_text || d.xxx_id;}`，显示关联名称而不是数字；`index()` 里 `relationListText()` 按字段批量查一次（不是逐行查）；主表冗余的 `xxx_name` 列**不会单独出一列** |
 | 冗余名称列 | 主表若还有 `xxx_name` 字符列，表单和列表都不再出现（选择列与关联列已经显示名称），表单里只留一个隐藏域，选中后由 `easy-admin.js` 按 `data-sync-field` 回填；数据照常写入，导出仍能用 |

@@ -429,3 +429,54 @@ $this->writeMapFileAtomically($mapFile, ['version' => 1, 'files' => $merged]);
 | `演示表 xxx 存在新增数据（…），已停止清除` | 用户在演示表里录了真实数据 | 先迁移/备份新增行，或改为手工清理 |
 | 升级后「更新」按钮还在 / 不出现 | `build`（是否还有包）与 `version`（按钮显隐）没配对提升 | 回 `info.json` 核对两个字段 |
 | 升级后菜单出现两条同名项 | `menu_{version}.php` 里改了 `title` | 保持 title 一致，或手工 `DELETE` 旧节点 |
+
+## 十三、打包：`php think addon:pack`
+
+命令在宿主 `app/admin/command/AddonPack.php`，按 `file_map.json` 从宿主直读源码打 ZIP，**全程不往 `addons/{name}/` 写任何文件**，不生成 `app/`、`public/` 镜像（包不要手工重建镜像目录）。
+
+```bash
+php think addon:pack source                    # 输出到 runtime/tmp/package/
+php think addon:pack source -o E:\dist\        # 指定输出目录
+php think addon:pack legacy --skip-table-check # 历史插件跳过表名前缀校验（不建议）
+```
+
+| 参数 | 必填 | 说明 |
+|---|---|---|
+| `name` | 是 | 插件名，必须与 `addons/{name}/` 目录名、`info.json` 的 `name` 都一致 |
+| `-o, --output` | 否 | ZIP 输出目录，默认 `runtime/tmp/package` |
+| `--skip-table-check` | 否 | 跳过 `install.sql` 表名前缀校验，只给历史插件用 |
+
+产物文件名 `{name}-{version}-{YmdHis}.zip`，例 `source-1.2.0-20261204103000.zip`。
+
+**两种打包形态，靠账本自动判定**：
+
+| 形态 | 判据 | 代码从哪读 |
+|---|---|---|
+| 已安装态 | `addons/{name}/file_map.json` 里有 `files` 条目 | 按账本的值从宿主 `app/…`、`public/…` 直读；插件目录里若残留同名 `app/`、`public/` 一律忽略 |
+| 未安装包态 | 没有账本 | 直接打插件目录里的 `app/`、`public/` |
+
+**打包前的硬校验，任一不过就中止**：
+
+1. PHP 装了 `zip` 扩展；
+2. `info.json` 存在且是合法 JSON，`name` 与目录名一致，`version` 非空；
+3. 账本每条的值在项目根**真实存在**——缺一个就中止并列清单（宿主已删的文件，先把账本条目一起删掉，见 [插件开发](dev.md#mapfile)）；
+4. `install.sql` 里 `CREATE TABLE` 的表名都是 `addon_{name}` 或 `addon_{name}_*`，与安装时的校验同口径。
+
+账本值的顶层不是 `app` / `public` 的条目会被**跳过并告警**（安装时本来就不会搬，打进包没用）。
+
+**包内自动处理的三件事**：
+
+- `info.json` 的 `install` 一律置 0，否则目标站点点安装会被「插件已安装」挡回；
+- `config.php` 里标了 `'secret' => true` 的字段 `value` 清空，文件按 `var_export` 重排（客户自己填）；
+- `file_map.json`、`db_map.json`、`.DS_Store`、`Thumbs.db` 不进包，由目标站点安装时重新生成。
+
+包内统一带 `{name}/` 一层前缀，解压到 `addons/` 即得 `addons/{name}/`。打包结束会前后比对插件目录快照，输出「插件目录零改动：N 个文件，未生成 app/、public/ 镜像」；出现「插件目录在打包过程中发生变化」的告警就要查是不是有人同时在改。
+
+| 报错 | 处置 |
+|---|---|
+| `PHP 未安装 zip 扩展，无法打包` | 装上 `ext-zip` |
+| `info.json 的 name 与目录名不一致` | 改 `info.json` 或目录名，两者必须一致 |
+| `info.json 的 version 为空` | 先把版本号写上；发版时 `version` 与 `build` 一起提 |
+| `账本里有 N 条宿主文件不存在，包会缺文件，已中止` | 按清单删账本条目或恢复文件 |
+| `install.sql 有表名不符合 addon_{name}_ 前缀` | 改建表名；真老插件才用 `--skip-table-check` |
+| `插件目录里既没有 file_map.json，也没有 app/ 或 public/` | 既没装过也没源码，没有可打包的东西 |

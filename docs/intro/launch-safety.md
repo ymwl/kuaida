@@ -132,7 +132,7 @@ php think addon:pack demo
 ├── menu.php
 ├── install.sql          # 表名 addon_{插件}_*，前缀用 ymwl_ 占位
 ├── uninstall.sql
-├── config.php / config.html / README.md / CHANGELOG.md ...
+├── config.php / config.html / README.md ...
 ├── app/                 # 业务代码（从宿主直读）
 └── public/              # 静态资源（从宿主直读）
 ```

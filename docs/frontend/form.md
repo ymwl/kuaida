@@ -167,3 +167,32 @@ Controller.add = function () {
 | `data-toggle="..."` | 各声明式组件 | 统一入口名，见 [必看基础信息](basics.md) |
 | `lay-ignore` | layui | 不让 `form.render()` 美化原生控件 |
 | `lay-filter` | `form.on()` | 监听 select/checkbox/switch 事件必需 |
+
+## 八、评分组件（rate，基于 layui rate）
+
+触发选择器 `[data-toggle="rate"]`，源码 `admin.api.rate()`。
+
+| 属性 | 作用 | 默认值 |
+|---|---|---|
+| `data-toggle="rate"` | 声明评分容器 | — |
+| `data-field` | 关联的同容器 hidden 输入 name（提交 / 回显载体） | 必填 |
+| `lay-options` | layui rate 选项（layui 原生解析）：`length` 星数 / `half` 半星 / `text` 分值文字 / `theme` 主题色 | `{length:5}` |
+
+值存同容器 hidden 输入，点星星时实时同步；`system_field` 的 `option` 用 JSON 配上面这些选项，经 `FieldRenderService::rateLayOptions()` 白名单转换后输出：
+
+```html
+<div data-toggle="rate" data-field="score" lay-options='{"length":5,"text":true,"half":true,"theme":"#FF8000"}'></div>
+<input type="hidden" name="score" value="3">
+```
+
+## 九、可拖拽字段列表（fieldList）
+
+触发选择器：带 `class="fieldlist"` 的容器（通常是 `table.layui-table`）。
+
+| 属性 / 配置 | 作用 |
+|---|---|
+| `data-name` | 对应隐藏 textarea 的 name，序列化结果写进这个 textarea |
+| `data-template` | 行模板 id（`<script type="text/html">` art-template 模板） |
+| 行内按钮 | `.btn-remove` 删除行、`.btn-dragsort` 拖拽排序（内置 dragsort） |
+
+参考 `app/admin/view/addon/config.html` 的用法。新增行 / 删除行 / 排序后框架自动回写 textarea，提交时后端拿到 JSON 即可，不需要前端手工拼字符串。动态重建容器后同样只调 `ea.api.fieldList()`（清单见 [必看基础信息](basics.md) 的 ea.api 专题）。

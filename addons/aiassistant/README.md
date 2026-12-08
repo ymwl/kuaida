@@ -1,7 +1,7 @@
 # AI 快搭助手（aiassistant）· 插件手册
 
 > 本文件只写本插件的**当前口径**：怎么组成、接口契约、数据表、配置项、权限与安全边界。
-> **版本过程记录**（每版改了什么、当时怎么验证、为什么回退）在 [CHANGELOG.md](CHANGELOG.md)，那里是历史快照，不作为现行依据。
+> **改动历史**：本插件 1.3.1 ~ 2.1.27 每版改了什么，原文是一份独立的 `CHANGELOG.md`，已于 2026-12-04 停用（内容归档在站点 `runtime/backup/docs/`）；此后的改动历史看提交说明。
 > 框架级插件规则（生命周期、账本、目录约定）见 [../README.md](../README.md)；
 > 框架侧 MCP Server、`config/mcp.php`、工具注册器见 [../../docs/fhx/ai-mcp.md](../../docs/fhx/ai-mcp.md)。
 > 事实来源：本目录的 `info.json` / `config.php` / `menu.php` / `mcp_tools.php`，
@@ -9,7 +9,7 @@
 
 ## 目录
 
-1. [变更索引](#change-index)
+1. [改动历史](#change-index)
 2. [组成与注入点](#parts)
 3. [后台注入点与公开方法（改动前必读）](#patch-rules)
 4. [数据契约（接口）](#contract)
@@ -31,54 +31,9 @@
 20. [上线交付与生产收紧](#launch)
 
 <a id="change-index"></a>
-## 一、变更索引
+## 一、改动历史
 
-| 版本 | 主题 | 记录 |
-|---|---|---|
-| 未发版 | 上线交付与生产收紧口径并入本 README 第二十节（原先散在 `docs/` 上线安全手册里）；`docs/` 只留通用交付流程 | [CHANGELOG#docs-launch](CHANGELOG.md#docs-launch) |
-| 未发版 | 项目约定从根目录 `.ai/guidelines/` 并入插件 `guidelines/framework.md`：交付到客户站点不再丢这份规矩，助手不会再按通用 ThinkPHP 写法把控制器放错目录 | [CHANGELOG#unreleased-guidelines](CHANGELOG.md#unreleased-guidelines) |
-| 未发版 | 工具失败统一抛 `ToolFailure`：外部 MCP 回 `isError` 让模型看得见失败原因，站内助手对「可重试」的失败不再拦同参数重试 | [CHANGELOG#unreleased-toolfailure](CHANGELOG.md#unreleased-toolfailure) |
-| 2.1.27 | 后台注入从「补丁改宿主模板」换成「宿主留口子 + 钩子输出」：模板里不再有插件标记块，停用或卸载后自然没有输出 | [CHANGELOG#v2127](CHANGELOG.md#v2127) |
-| 2.1.26 | 带前台页面的插件自动带伪静态设置：生成时传 `front_pages`，一并产出可编辑的 `config.php` + `config.html` 并预填规则；纯后台插件不多空设置页，已有配置不覆盖 | [CHANGELOG#v2126](CHANGELOG.md#v2126) |
-| 2.1.25 | 业务体检补第八项「时间字段能存能导」：整数型日期列模型缺读写转换、导出列标成 `date` 都会报出来；导出器 `date` 分支同时兜底字符串，不再白屏 | [CHANGELOG#v2125](CHANGELOG.md#v2125) |
-| 2.1.24 | 没有任何 AI 权限的管理员不再看到右下角悬浮图标，避免点开只回一句「您无此操作权限」；有权限的组照常显示 | [CHANGELOG#v2124](CHANGELOG.md#v2124) |
-| 2.1.23 | 「确认执行」按钮总是跑到回复文字上方，按助手那句「请在下方点」去找反而找不到；现在收尾时把本轮计划卡统一落到回复之后 | [CHANGELOG#v2123](CHANGELOG.md#v2123) |
-| 2.1.22 | 改完页面自动在浏览器里真打开验一遍：同源隐藏 iframe 点页签、比样式、查 404 与错误页，发现问题可一键「让助手修」；无需服务器 Node、无需装插件 | [CHANGELOG#v2122](CHANGELOG.md#v2122) |
-| 2.1.21 | 生成中可以点「停止」：断开连接即中止整轮，已完成的工具轮照常保存；跑过工具轮能直接「继续」，模型请求已发出仍会计费 | [CHANGELOG#v2121](CHANGELOG.md#v2121) |
-| 2.1.18 | 长会话不再越聊越卡：对话页只画最近 40 条（往上翻再补），下发数据去掉工具结果原文与调用参数（实测降 69%），流式滚动合并到每帧一次 | [CHANGELOG#v2118](CHANGELOG.md#v2118) |
-| 2.1.19 | 发给模型的历史工具结果只留结论（最近 4 次仍给原文），同一次提问的重复输入降八成，库里记录不受影响 | [CHANGELOG#v2119](CHANGELOG.md#v2119) |
-| 2.1.20 | 工具提示不再只有「已调用 read_file」：带上读了哪个文件、第 N-M 行、哪张表、哪个页面元素；真实历史 243 次调用里 240 次能显示定位 | [CHANGELOG#v2120](CHANGELOG.md#v2120) |
-| 2.1.17 | 长对话加「提问定位」：对话页工具条与对话记录详情页都列出每次提问，点一下跳到对应位置；提问不足 2 次不显示 | [CHANGELOG#v2117](CHANGELOG.md#v2117) |
-| 2.1.16 | 修框架闸门误拦：`app/` 下「新建」自己的文件（补验证器、补详情页视图）曾被当成改框架，运行前必开 `allow_framework_edit`；现改为只判磁盘上已存在的文件 | [CHANGELOG#v2116](CHANGELOG.md#v2116) |
-| 2.1.15 | 生成页面只是骨架：新增「业务可用体检」工具，交付前按七项标准补齐；`code_edit` 支持一次改多个文件（整批预检 / 备份 / 任一语法不过整批回退），已定制的页面不再被 force 整份覆盖 | [CHANGELOG#v2115](CHANGELOG.md#v2115) |
-| 2.1.14 | 列表数据范围已内置到生成器：有 `owner_admin_id` 自动出「我的 / 团队的 / 全部」页签与过滤条件，只有 `admin_id` 只做服务端范围（含本人），两列并存以 `owner_admin_id` 为准 | [CHANGELOG#v2114](CHANGELOG.md#v2114) |
-| 2.1.13 | 整型秒值的日期列（`bigint(20)`，兼容老表 `int`）配 `{date}`，生成模型时自动补 `get/setXxxAttr()` 读写转换；时间戳存储统一 `bigint(20)` 口径（`int` 到 2038 年溢出） | [CHANGELOG#v2113](CHANGELOG.md#v2113) |
-| 2.1.12 | 生成器按列类型自动配日期控件：`DATE`→只选日期，`DATETIME`/`TIMESTAMP`→带时间 | [CHANGELOG#v2112](CHANGELOG.md#v2112) |
-| 2.1.11 | 渲染体检修误报：日期控件不认 `data-date`、开关按行误判 | [CHANGELOG#v2111](CHANGELOG.md#v2111) |
-| 2.1.10 | 回答里的 Markdown 表格正常显示（两份 md() 同步） | [CHANGELOG#v2110](CHANGELOG.md#v2110) |
-| 2.1.9 | 对话记录回放三处收口：标题取首句、工具行合并、历史计划折叠 | [CHANGELOG#v219](CHANGELOG.md#v219) |
-| 2.1.8 | 插件自己的 AI 口径搬回插件目录，`.ai/` 只留项目约定 | [CHANGELOG#v218](CHANGELOG.md#v218) |
-| 2.1.7 | 框架文件硬闸门：app/ 与 route/ 下不在插件账本里的文件拒绝修改 | [CHANGELOG#v217](CHANGELOG.md#v217) |
-| 2.1.6 | 新增只读读文件工具 read_file，ui_locate 可带上下文行 | [CHANGELOG#v216](CHANGELOG.md#v216) |
-| 2.1.5 | 对话口径改为面向使用者：少问、问准、一次做完，框架不动、自己的直接做 | [CHANGELOG#v215](CHANGELOG.md#v215) |
-| 2.1.4 | 改单文件的备份也纳入变更记录，还原默认不碰别人的后续改动 | [CHANGELOG#v214](CHANGELOG.md#v214) |
-| 2.1.3 | 变更记录页与一键还原、备份自动清理 | [CHANGELOG#v213](CHANGELOG.md#v213) |
-| 2.1.2 | 生成页面覆盖前留底、写失败整批回退、改表失败如实报状态 | [CHANGELOG#v212](CHANGELOG.md#v212) |
-| 2.1.1 | 首次使用四步引导 + 开发模式顶部提示 | [CHANGELOG#v211](CHANGELOG.md#v211) |
-| 2.1.0 | 更名「AI 快搭助手」，知识库与业务查询拆分到「AI客服」插件 | [CHANGELOG#v210](CHANGELOG.md#v210) |
-| 2.0.0 | 企业知识库（RAG）+ 白名单业务查询（2.1.0 起已拆分到「AI客服」） | [CHANGELOG#v200](CHANGELOG.md#v200) |
-| 1.10.0 | 出厂清洁 + 连接自检 + 回答排版与重新生成 + 首屏快捷提问 | [CHANGELOG#v1100](CHANGELOG.md#v1100) |
-| 1.9.0 | 悬浮图标默认回放最近一次会话 + 历史会话切换 | [CHANGELOG#v190](CHANGELOG.md#v190) |
-| 1.8.1 | 多确认按钮不再变成死按钮（回传 plan_id、预检不消费计划） | [CHANGELOG#v181](CHANGELOG.md#v181) |
-| 1.8.0 | 对话页手机端适配 | [CHANGELOG#v180](CHANGELOG.md#v180) |
-| 1.7.0 | 项目技能自动带入 + 本站只读探测 | [CHANGELOG#v170](CHANGELOG.md#v170) |
-| 1.6.0 | 跨会话长期记忆 + 断点续跑 | [CHANGELOG#v160](CHANGELOG.md#v160) |
-| 1.5.0 | 外部内容净化与循环治理 | [CHANGELOG#v150](CHANGELOG.md#v150) |
-| 1.4.0 | web_search / web_fetch 与用量限额 | [CHANGELOG#v140](CHANGELOG.md#v140) |
-| 1.3.3 | 思考过程与工具治理 | [CHANGELOG#v133](CHANGELOG.md#v133) |
-| 1.3.2 | 智能体（系统 / 用户分离） | [CHANGELOG#v132](CHANGELOG.md#v132) |
-| 1.3.1 | 模型调用与传输加固 | [CHANGELOG#v131](CHANGELOG.md#v131) |
-| 未发版 | 开发模式总闸（写工具只在 `APP_DEV=1` 时可用） | [CHANGELOG#dev-gate](CHANGELOG.md#dev-gate) |
+本插件 1.3.1 ~ 2.1.27 每版改了什么，原文是一份独立的 `CHANGELOG.md`，已于 2026-12-04 停用（内容归档在站点 `runtime/backup/docs/`）。此后的改动历史看提交说明：每条写清「为什么改、定下什么判据」。本文件只写当前口径。
 
 <a id="parts"></a>
 ## 二、组成与注入点
@@ -125,11 +80,12 @@
 
 除 think8-mcp 内置的 18 个工具外，本插件在根目录的 `mcp_tools.php` 申报 8 个自定义工具：建表、加字段、生成 CRUD、业务可用体检、注册菜单、`ui_locate`、`code_edit`、`db_clear_table`（写操作走两段式：plan 预览 → 人工确认 → apply），并申报 4 个站内助手专用只读工具：`web_search`、`web_fetch`、`probe_http`、`read_file`。企业知识库与白名单业务查询已于 2.1.0 拆分到「AI客服」插件，本插件不再申报 `business_query`。宿主 `config/mcp.php` 不写死类名，`custom_tools` / `in_site_tools` 调用 `app\mcp\McpToolRegistry`：它只登记 `info.json` 里 `install=1` 且类文件真实存在的插件申报，卸载后工具自动消失；装/卸插件后 MCP 客户端要**重连一次**才刷新清单。框架内置的 7 个只读工具由注册器常量提供，不受插件影响。
 
-- **改代码前先读全**（2.1.6 起）：只读工具 `read_file`（`app/mcp/ReadFileTool.php`，实现方法 `CodeEditService::readFile()`）按行返回带行号正文、总行数与 `next_start_line`，默认 400 行、单次上限 800 行、文件上限 512KB；路径边界与 `code_edit` **完全共用同一套代码**（`app/`、`addons/`、`route/`、`public/static/`；拒绝 `vendor/`、`config/`、`runtime/`、`.ai/`、`.env` 与入口脚本），扩展名限 php/html/htm/js/css/json/sql/md。原因：在此之前它改一行代码只能靠 `ui_locate` 的单行摘要与 `code_edit` 的差异片段反推原文，实测被逼着探测十来回，还容易因缩进差一个空格而替换失败。
+- **改代码前先读全**（2.1.6 起）：只读工具 `read_file`（`app/mcp/ReadFileTool.php`，实现方法 `CodeEditService::readFile()`）按行返回带行号正文、总行数与 `next_start_line`，默认 400 行、单次上限 800 行、文件上限 512KB；路径边界与 `code_edit` **共用同一套校验代码**（`app/`、`addons/`、`route/`、`public/static/`；拒绝 `vendor/`、`config/`、`runtime/`、`.ai/`、`.env` 与入口脚本），扩展名限 php/html/htm/js/css/json/sql/md。原因：在此之前它改一行代码只能靠 `ui_locate` 的单行摘要与 `code_edit` 的差异片段反推原文，实测被逼着探测十来回，还容易因缩进差一个空格而替换失败。
+- **`docs/` 只读通道**（2026-12-04 起）：`assertAllowedPath()` 加了 `$readOnly` 开关，只读侧额外放行常量 `READONLY_EXTRA_ROOTS`（`docs/`），写侧一个字不改——AI 能读技术手册、仍然改不了文档。原因：`skills/admin-page.md` 写着「动手前读 `docs/fhx/fields.md`、`docs/frontend/`、`docs/curd/table-spec.md`」，而工具会直接拒掉，助手就转用自己的通用常识硬写，字段控件声明、建表长度这些项目特有的规则每次都偏；手册只在 `docs/` 维护一份，技能文件只做指路、不抄正文（以前抄进技能的那份要人工同步，一更新就过时）。代价是每读一篇多几百到一两千字上下文。
 - **`ui_locate` 带上下文行**（2.1.6 起）：新增 `context_lines` 参数（默认 2、最大 20），每个命中除 `excerpt` 单行摘要外再给带行号的 `context` 块（命中行用 `>` 标记，超长行截到 240 字）；整次上下文输出有 12000 字预算，超出后改为提示用 `read_file`，避免多个命中把回复撑爆。
 
 - `ui_locate`（只读，`app/service/ai/UiLocateService.php`）：由 URL / 控制器动作 / 选择器 / HTML / 文本 → 候选文件（控制器、视图、控制器 JS、layout、插件模板与静态资源）+ 白名单目录（`app/` `addons/` `route/` `public/static/`）内特征串检索，返回 `file:line` 与片段；护栏：单特征串最多命中 8 文件、总量 60 条、扫描上限 2 万文件。
-- `code_edit`（两段式，`app/service/ai/CodeEditService.php`）：plan 出「文件 + 模式 + 行级 diff + sha256 + 备份说明」→ 人工确认 → apply 前备份到 `runtime/backup/code/`、原子写、`.php` 过 `php -l`、`.js` 过 `node --check`（任一失败自动还原并带回出错行；环境没装 node 时如实返回 skipped）、视图模板精准清 `runtime/*/temp` 编译产物；路径白名单 `app/` `addons/` `route/` `public/static/`，禁止 `vendor/` `config/` `runtime/` `.ai/` 与入口脚本；`replace` 要求 old 片段唯一命中且必须来自本次刚读取的磁盘内容；**已存在文件禁止 `mode=write` 整体覆盖**（仅新建文件可用 write，`force` 参数已废弃），plan 同时返回文件 `mtime` 供核对；新建文件（`mode=write`）语法校验失败时直接删除，不在目录里留 0 字节空文件。备份元数据（同名 `.json`）现在同时记 `existed`（改前文件在不在）、`status`（`ok` / `failed_rolled_back`）、`sha256_after`（写入后的指纹）——变更记录页靠它判断「这一批之后有没有人又改过」，只有成功写盘的备份才会出现在还原列表里。
+- `code_edit`（两段式，`app/service/ai/CodeEditService.php`）：plan 出「文件 + 模式 + 行级 diff + sha256 + 备份说明」→ 人工确认 → apply 前备份到 `runtime/backup/code/`、原子写、`.php` 过 `php -l`、`.js` 过 `node --check`（任一失败自动还原并带回出错行；环境没装 node 时如实返回 skipped）、视图模板精准清 `runtime/*/temp` 编译产物；路径白名单 `app/` `addons/` `route/` `public/static/`（`docs/` 只读不可写，见上条），禁止 `vendor/` `config/` `runtime/` `.ai/` 与入口脚本；`replace` 要求 old 片段唯一命中且必须来自本次刚读取的磁盘内容；**已存在文件禁止 `mode=write` 整体覆盖**（仅新建文件可用 write，`force` 参数已废弃），plan 同时返回文件 `mtime` 供核对；新建文件（`mode=write`）语法校验失败时直接删除，不在目录里留 0 字节空文件。备份元数据（同名 `.json`）现在同时记 `existed`（改前文件在不在）、`status`（`ok` / `failed_rolled_back`）、`sha256_after`（写入后的指纹）——变更记录页靠它判断「这一批之后有没有人又改过」，只有成功写盘的备份才会出现在还原列表里。
 - **一次改多个文件**（2.1.15 起）：单文件仍用 `path` / `mode` / `old` / `new`；同一处业务改动要同时动模型、控制器、视图与列表 JS 时，用 `files` 一次提交（最多 8 个，整批新内容合计 ≤384KB，同一批不允许重复路径）。整批预检（路径、框架红线、hash、old 唯一性）全部通过才消费计划；全部备份成功才开始写；任一文件语法校验不过就**整批回退**（已写的还原、新建的删除），报错里点名出错文件与行号。返回体单文件时字段不变，批量时 `file` 为「共 N 个文件」、`files` 为「路径（+a/-d 行数）」清单、`diff` 拼接全部文件预览、`file_details` 给每文件明细，前端两个入口零改动即可展示。
 - `db_clear_table`（两段式，`app/service/ai/DbClearService.php`）：plan 出「表名 + 行数 + 模式」→ 人工确认 → apply 先把整表备份成 `runtime/backup/db/*.sql`（结构 + 数据，上限 10 万行）再按 1000 条分批 `DELETE`（`mode=truncate` 走 `TRUNCATE`）；护栏：系统表黑名单（`admin`/`auth_*`/`config`/`addon*` 等）、表名自动剥当前配置的表前缀并过 `SchemaBuilder::assertTable()`、发起人必须等于确认人、`allow_db_clear` 总开关。
 - `modeling_generate_crud` 的命名契约（`app/service/modeling/ModelingService.php`）：`controller` / `model` 传的是**文件名**，多级用 `/` 分层（`crm/Customer`）；菜单 href、权限节点、前端 JS 那套点号写法（`crm.customer/index`）不能直接填进来。`normalizeFilenames()` 先把点号与反斜杠归一化成分层，再逐段校验（只允许字母 / 数字 / 下划线），非法值当场报错——点号一旦留在文件名里会生成 `crm.Customer.php`、视图目录 `crm._customer`，装上去必然找不到类。插件模式下这两个参数留空即可，工具按表名自动取 `{plugin}/{表名}`。
@@ -161,7 +117,7 @@
 ### 对话口径（面向使用者，不面向程序员）
 
 - **写在哪**：`AiAgent::systemPrompt()` 与 `ModelingAgent::systemPrompt()` 的「对话方式」段。用户自定义智能体的 `system_prompt` 追加在其后，不能覆盖这段。
-- **文件落点（2026-12-02 起全部随插件走）**：本目录 `guidelines/` 下三份——`framework.md` 项目通用规矩（应用目录、表名前缀、后台声明式写法、JS 兼容 ES5、`vendor/` 零改动）、`tools.md` 工具与写操作、`data-scope.md` 列表数据范围；建模流程模板在 `prompts/build-module.md`。都随插件包走、卸载即消失，且都不登记 `file_map.json`。拼装顺序：`framework.md` 排最前，同目录其余 `*.md` 排最后（权重更高）。项目规矩此前放在根目录 `.ai/guidelines/symbol-framework.md`，因 `.ai/` 不随交付源码副本保留（客户站点上插件装得上、助手却读不到约定，会按通用 ThinkPHP 习惯把控制器写到 `app/controller/`），已并入插件目录并删掉根目录的 `.ai/`；外部 AI 客户端（连 MCP 的那类）要遵守本项目规矩仍靠根目录 `AGENTS.md`，MCP 握手不下发规范。
+- **文件落点（2026-12-02 起全部随插件走）**：本目录 `guidelines/` 下三份——`framework.md` 项目通用规矩（应用目录、表名前缀、后台声明式写法、JS 兼容 ES5、`vendor/` 零改动）、`tools.md` 工具与写操作、`data-scope.md` 列表数据范围。都随插件包走、卸载即消失，且都不登记 `file_map.json`。建模流程的口径（先查重、默认插件形态、预览与确认、生成后自检）写在 `ModelingAgent::systemPrompt()` 里，不单独存文件；技能与项目约定的指路一律指向 `docs/` 原篇，由 `read_file` 按行去取，不抄正文。拼装顺序：`framework.md` 排最前，同目录其余 `*.md` 排最后（权重更高）。项目规矩此前放在根目录 `.ai/guidelines/symbol-framework.md`，因 `.ai/` 不随交付源码副本保留（客户站点上插件装得上、助手却读不到约定，会按通用 ThinkPHP 习惯把控制器写到 `app/controller/`），已并入插件目录并删掉根目录的 `.ai/`；外部 AI 客户端（连 MCP 的那类）要遵守本项目规矩仍靠根目录 `AGENTS.md`，MCP 握手不下发规范。
 - **能自己定的不问**：表名、字段名、控件类型、菜单落点、插件标识这些技术选择由助手按惯例决定并在收尾说明，不拿技术问题考使用者。
 - **只问「问错就得整段重做」的业务问题**：这个页面给谁用、要管哪几类数据、哪些字段必填、要不要按人分权限；一次把 2~3 条列全，每条带默认值和备选，不做一问一答的来回拉扯。
 - **抽象需求先给草案**：使用者说「做个客户管理」时，先具象成「管哪几类数据、每类有哪些字段、页面上有哪几个按钮、谁能看」，让他在这份草案上增删改，而不是让他从零描述。

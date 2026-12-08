@@ -159,3 +159,54 @@ iconPickerFa  autocomplete  treeGrid  vue  qrcode
 
    同理不要删 `.layui-input`、`.layui-form-select` 等基础类。这类写法只有真正点一下页面才暴露，
    改完必须实际打开那个页面点一遍（能跑浏览器自检就跑一遍，但它不替代人工确认）。
+
+## 六、ea.api 单点触发清单（DOM 动态重建时用）
+
+`ea.listen()` 内部就是一串 `admin.api.xxx()` 的组合（见 easy-admin.js 的 listen 方法）。所以 JS 动态重建了部分 DOM（典型如表单设计器的属性面板）需要重新渲染时，**直接调对应的 `ea.api.xxx()` 就行**，不要自己 `require` 插件、自己 `ea.loadStyle` 加载 css、或复制 easy-admin 内部的事件绑定：
+
+| 方法 | 触发的声明属性 | 是否在 `ea.listen()` 中默认调用 |
+|---|---|---|
+| `ea.api.formRequired()` | label `.required` | 是 |
+| `ea.api.formSubmit()` | button `lay-submit` | 是 |
+| `ea.api.upload()` | `data-upload` 系列 | 是 |
+| `ea.api.editor()` | textarea `.editor` | 是 |
+| `ea.api.date()` | `data-date` 系列 | 是 |
+| `ea.api.rate()` | `data-toggle="rate"` | 是 |
+| `ea.api.cityPicker()` | `data-toggle="city-picker"` | 是 |
+| `ea.api.fieldList()` | table `.fieldlist` | 是 |
+| `ea.api.selectPage()` | `data-toggle="selectPage"` | 是 |
+| `ea.api.tableSelect()` | `data-toggle="tableSelect"` | 是 |
+| `ea.api.select()` | `data-select` | **否，需显式调用** |
+| `ea.api.refreshTable()` / `ea.api.closeCurrentOpen()` | 表格刷新 / 收起当前展开 | 辅助方法 |
+
+## 七、编写控制器 JS 的守则
+
+1. `add` / `edit` / `design` 等方法内**优先只写 `ea.listen()`**；页面控件全部通过上述 data 属性声明，不在 JS 里重复初始化（laydate / 上传 / 编辑器等双重初始化会导致事件重复触发）。
+2. 改动后台页面前先翻本章速查表（见下文第八节）：easy-admin 已有的渲染一律直接复用，确认没有现成实现才写定制代码（并在代码里注明原因）。
+3. 页面确有定制逻辑（字段联动等）才补 `layui.use(...)`，且必须放在 `ea.listen()` 之后执行；JS 动态重建 DOM 后重新渲染控件，按上面第六节的清单调对应方法，不要自己 require 插件 / 自己 loadStyle / 复制框架内部事件绑定。
+4. 内联脚本必须归属到控制器 JS 同名方法（项目规范，不写在模板里）。
+5. 修改 `public/static/plugs/` 下第三方库（selectpage.js、layWebupload 等）前先确认无封装层替代方案。
+6. 非 CURD 生成页（如 `general/profile` 个人资料）要接入统一后台外壳，四处配合：控制器声明 `protected $layout = 'layout/default';` 并在 `initialize()` 里 `$this->app->view->engine()->layout($this->layout)`；模板写成不带 head / foot 的片段（`layuimini-container` + `#app-form` + 底部带 `lay-submit` 的确认 / 重置按钮）；新建 `public/static/admin/js/{控制器}.js`，同名方法里调 `ea.listen()`；入口从主框架页用 `data-open` + `data-title` 打开弹窗（easy-admin 统一接管）。弹窗内提交沿用 ea 默认成功回调（提示后关闭弹窗）；父页没有表格时给按钮加 `data-refresh="false"` 跳过表格刷新。
+   - 父页列表是 treetable / treeGrid（如 `auth.group`、`auth.rule`）时，默认成功回调里的 `parent.layui.table.reload('currentTableRenderId')` 找不到表（树表 id 另有其名），回调要自己关弹窗再点父页的 `[data-treetable-refresh]` 重载。
+   - 依赖全局 jQuery 的第三方插件（zTree）要等 require 的 jquery 模块就绪后再用 `$.getScript` 加载插件脚本（布局本身不加载 jquery，静态 script 标签会先于它执行）；页面数据用 `<script type="text/html" id="xxx">JSON</script>` 传给控制器 JS 解析。
+   - layui 扩展模块（如图标选择器 `iconPickerFa`）要在片段里先引 `__MY_PUBLIC__/static/plugs/layui-v2.9/lay-config.min.js`（布局不带这份配置），再 `layui.use(['form', 'iconPickerFa'], ...)` 渲染。
+   - 提交地址统一用「当前方法」：按钮只写 `lay-submit`（不带值），框架取 `window.location.href` 提交；不要写 `lay-submit="xxx/setaccess"` 这类固定地址，让方法自己用 `$this->request->isPost()` 分流（GET 渲染、POST 保存），与 CURD 生成页同构。注意 `lay-submit` **属性本身不能省**：easy-admin 是按 `[lay-submit]` 选择器绑提交事件的，省掉会退回浏览器原生整页提交（还有可能进 404）。
+
+## 八、前端属性速查表
+
+| 想要的控件 | HTML 声明 | JS 是否需要写代码 |
+|---|---|---|
+| 日期 / 时间选择 | `data-date` (+ `data-date-type/range/min`) | 否 |
+| 必填星号 + 校验 | label `.required` + input `lay-verify="required"` | 否 |
+| 表单提交 | button `lay-submit` | 否 |
+| 上传按钮 | a `data-upload="字段name"` + 扩展属性 | 否 |
+| 富文本 | textarea `.editor` | 否 |
+| 省市区联动 | `data-toggle="city-picker"` | 否 |
+| 可拖拽字段组 | table `.fieldlist` + `data-name/data-template` | 否 |
+| 下拉分页选择 | `data-toggle="selectPage"` + data-source 等 | 否 |
+| 弹窗表格选择 | `data-toggle="tableSelect"` + data-source/data-field/data-primary-key/data-cols | 否 |
+| 远程下拉数据 | select `data-select` + `data-fields` + `data-value` | 需自己调 `ea.api.select()` |
+| 评分组件 | 容器 `data-toggle="rate" data-field="字段name"` + `lay-options`（配同容器 hidden 输入） | 否 |
+| DOM 重建后重渲染 | 同上述声明 | 只调对应的 `ea.api.xxx()` |
+
+> 相关文件：`public/static/plugs/easy-admin/easy-admin.js`、`public/static/admin/js/{模块}/{控制器}.js`、`app/admin/command/Min.php`
