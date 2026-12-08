@@ -15,7 +15,8 @@ use app\service\modeling\PlanStore;
  *   - apply 前强制备份到 runtime/backup/code/（含 .json 元数据），写入用「临时文件 + rename」原子落盘
  *   - .php / .js 写后跑语法校验（php -l / node --check），失败自动从备份还原
  *   - 改到视图模板时，精准失效 runtime/{各应用}/temp 下引用该源文件的编译产物
- *   - 只读的 readFile() 供 read_file 工具使用，与写共用同一套路径边界，读写不出现两套规则
+ *   - 只读的 readFile() 供 read_file 工具使用，与写共用同一套路径边界，另加一条只读通道：
+ *     docs/ 只允许读、写仍拒绝（技术手册只在 docs/ 维护一份，助手按行自取，不抄正文进技能）
  *   - 框架红线：app/ 与 route/ 下未被任何插件账本登记的文件视为框架自带代码，默认拒绝修改，
  *     只有插件设置项 allow_framework_edit=1 时放行（放行后仍走两段式并备份）
  *
@@ -25,6 +26,14 @@ class CodeEditService
 {
     /** 允许修改的目录前缀（相对项目根） */
     private const ALLOW_ROOTS = ['app/', 'addons/', 'route/', 'public/static/'];
+
+    /**
+     * 只读额外放行的目录前缀：只给 readFile() 用，写操作的路径校验不认这条。
+     *
+     * docs/ 下的技术手册（字段声明、列表与表单渲染、建表规范、插件开发）是项目口径的唯一出处，
+     * 技能文件只做指路、不抄正文；不给这条通道的话，技能里「动手前读 docs/xxx」就是一条被工具直接拒掉的空指令。
+     */
+    private const READONLY_EXTRA_ROOTS = ['docs/'];
 
     /** 无条件拒绝的目录前缀 */
     private const DENY_PREFIX = [
@@ -67,7 +76,8 @@ class CodeEditService
     /**
      * 只读：按行读取白名单内的文件（供 read_file 工具使用）
      *
-     * 与 planCodeEdit 共用同一套路径边界与大小上限，读和写不会出现两套规则。
+     * 与 planCodeEdit 共用同一套路径边界与大小上限，读和写不会出现两套规则；
+     * 唯一的差别是只读侧额外放行 docs/（项目技术手册），写侧不认这条。
      * 返回带行号的正文，便于模型直接引用 file:line；超出单次上限时给出 next_start_line 续读。
      *
      * @param array $args path / start_line / max_lines
@@ -75,7 +85,7 @@ class CodeEditService
      */
     public function readFile(array $args): array
     {
-        $path = $this->assertAllowedPath((string) ($args['path'] ?? ''));
+        $path = $this->assertAllowedPath((string) ($args['path'] ?? ''), true);
         $abs  = $this->absolute($path);
         if (!is_file($abs)) {
             throw new \RuntimeException("文件不存在：{$path}");
@@ -540,9 +550,11 @@ class CodeEditService
     /**
      * 路径安全校验：拒绝穿越/黑名单，落在白名单目录与扩展名内。
      *
+     * @param string $path     项目相对路径
+     * @param bool   $readOnly 只读场景（read_file）：额外放行 docs/，写场景不传
      * @return string 归一化后的项目相对路径（/ 分隔）
      */
-    private function assertAllowedPath(string $path): string
+    private function assertAllowedPath(string $path, bool $readOnly = false): string
     {
         $path = trim(str_replace('\\', '/', $path));
         $path = ltrim($path, '/');
@@ -563,15 +575,18 @@ class CodeEditService
         if (in_array(strtolower($path), array_map('strtolower', self::DENY_FILES), true)) {
             throw new \RuntimeException("路径被拒绝（入口/部署文件不可修改）：{$path}");
         }
+        $roots   = $readOnly ? array_merge(self::ALLOW_ROOTS, self::READONLY_EXTRA_ROOTS) : self::ALLOW_ROOTS;
         $allowed = false;
-        foreach (self::ALLOW_ROOTS as $root) {
+        foreach ($roots as $root) {
             if (stripos($path, $root) === 0) {
                 $allowed = true;
                 break;
             }
         }
         if (!$allowed) {
-            throw new \RuntimeException('路径不在白名单内（仅允许 app/、addons/、route/、public/static/）：' . $path);
+            throw new \RuntimeException(
+                '路径不在白名单内（' . ($readOnly ? '可读' : '可改') . '：' . implode('、', $roots) . '）：' . $path
+            );
         }
         $ext = strtolower((string) pathinfo($path, PATHINFO_EXTENSION));
         if (!in_array($ext, self::ALLOW_EXT, true)) {
