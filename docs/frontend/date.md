@@ -197,6 +197,9 @@ protected $type = ['birthday' => 'date:Y-m-d', 'ship_time' => 'timestamp'];
 所以列表 JSON 里的 `create_time` 已经是字符串——
 **给 `create_time` 配 `templet: ea.table.datetime` 是多余的**（结果靠「非数字原样输出」侥幸正确，且格式化参数完全不生效）。
 
+因此 PHP 侧输出时间统一写 `is_numeric($x) ? date('Y-m-d H:i', $x) : $x`（数字秒值才格式化，字符串原样输出）；
+**不要**再取 `(int)` 秒值、卡 10 位区间自己 `date()`——模型值已格式化，数字分支永远走不到，页面会显示成「时间未记录」。
+
 ## 七、`ea.daterange()`：前端现成区间
 
 [easy-admin.js:118-162](../../public/static/plugs/easy-admin/easy-admin.js#L118-L162)，返回**含时分秒**的

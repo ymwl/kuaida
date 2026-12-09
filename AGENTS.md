@@ -11,7 +11,7 @@
 
 - 技术栈：ThinkPHP 8 多应用（`admin` / `index` / `api` / `install`），PHP 8.2+，MySQL，后台为 EasyAdmin 风格。
 - 数据库：真实表前缀 `ymwl_`；建模工具里表名**不含前缀**（写 `crm_customer`，落库为 `ymwl_crm_customer`）。
-- 后台代码：`app/admin/controller/`、`app/admin/view/`、`public/static/admin/js/{模块}/{控制器}.js`。
+- 后台代码：`app/admin/controller/`、`app/admin/view/`、`public/static/admin/js/{模块}/{控制器}.js`。列表的时间列一律用内置渲染器（`ea.table.date` 到日 / `ea.table.month` 到月 / `ea.table.datetime` 到秒），**不手写时间格式化函数、不把旧写法注释掉留着**。
 - 插件：`addons/{name}/`，生命周期见 `app/admin/service/AddonLifecycle.php`；账本 `file_map.json` / `db_map.json` 由系统生成，二开必须同步维护——新增文件补登、删除的文件连条目一起删（详见 [addons/README.md](addons/README.md)）。插件代码只有宿主一份（`app/…`、`public/…`），**不要往插件目录复制副本**。
 - 插件的安装状态**一律现场查，不要凭文档里的一句话判断**：`ymwl_addon` 只是投影表，权威源是 `addons/{name}/info.json`；判「本地有没有包」看 `version` 是否非空，判「装没装」看 `install`（安装完成写 1、卸载归 0），`status` 只表示启用 / 停用，**不能当安装判据**。引用 `addons/{name}/` 内的文件前先用 Glob / Read 确认它在磁盘上。
 - `vendor/` 下的所有包（含 `ymwl/think8-addons`、`ymwl/think8-mcp`）都当**只读运行副本**：改动会在依赖重装或整包升级时被覆盖，需要改行为请写在宿主代码里（`app/`、`extend/`、`config/` 的自定义扩展）。
