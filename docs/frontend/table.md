@@ -206,8 +206,12 @@ ea.table.listenSwitch({filter: 'status', url: 'x/modify'}, function (obj) {
 移动端卡片模式（`ea.booksTemplet()`）另有一套点击表头 `<i>` 的排序处理
 （[1334-1351 行](../../public/static/plugs/easy-admin/easy-admin.js#L1334-L1351)）。
 
-后端 `buildTableParames()` 只有在 `sort_by` **和** `sort_order` 都非空时才用它，
+后端 `buildTableParames()` 只有在 `sort_by` **和** `sort_order` 都非空、且 `sort_by` 是本模型表的真实字段时才用它，
 否则回落到控制器的 `$sort`（默认 `['id' => 'DESC']`）。
+
+白名单来自 `$this->model->getTableFields()`（`isSortableField()` 判定）：带点号的联表字段、不存在的字段、含空格的表达式一律不放行。
+`sort_by` 会原样进 `ORDER BY`，字段名合法但不存在时查询直接报错（列表页 500），手工改地址栏就能触发。
+要给关联表字段排序，只能在控制器里写死 `$sort`，前端 `sort: true` 对这种列不会生效。
 
 ## 九、页签切换带条件
 
@@ -223,8 +227,10 @@ element.on('tab(nav-tabs-index)', ...)   // ea 内部已监听
 ## 十、最容易踩的六条
 
 1. `limits` 最大 1000，但**后端 `limit` 被硬夹到 1000**，传更大值静默变 1000；
-2. 时间列必须用 `ea.table.date/datetime`（后端存**秒级时间戳 `bigint(20)`**，不用 `int`——2038 年溢出）；存 `datetime` 字符串的列要用
+2. 时间列必须用内置渲染器，按业务需要的粒度选 `ea.table.date`（到日）/ `ea.table.month`（到月，必须传函数引用，写成字符串会被当模板处理）/ `ea.table.datetime`（到秒）（后端存**秒级时间戳 `bigint(20)`**，不用 `int`——2038 年溢出）；存 `datetime` 字符串的列要用
    `templet: ea.table.text` 或自己写函数，否则 `value > 0` 判不住会原样输出；
+   **不要手写 `new Date(...)` 拼日期字符串，更不要把旧的手写函数注释掉留着当“备选”**——注释掉的代码不会被检查也不会被执行，只会误导后来人；
+   粒度或格式不合就用内置渲染器的 `format` 参数（如 `format: 'yyyy-MM-dd HH:mm'`），或换另一个内置渲染器；
 3. `search: 'range'` 要求字段是整型秒值（`bigint(20)`），`'between'` 要求前端 name 带下标；
 4. 列里写了 `selectList` 但没写 `templet` → 自动用 `list` 翻译；想同时有搜索下拉，`formatCols` 已经把 `search` 补成 `'select'`，不用重复写；
 5. `toolbar` 传字符串（layui 原生 `#toolbar` 模板 id）时**不会**自动补权限控制与内置按钮；

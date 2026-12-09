@@ -177,7 +177,9 @@ class AdminController extends Common
     {
         $get = $this->request->get('', null, null);
         $page = isset($get['page']) && !empty($get['page']) ? $get['page'] : 1;
-        if(!empty($get['sort_by']) && !empty($get['sort_order'])){
+        // 排序字段只放行本模型表的真实字段：sort_by 会原样进 ORDER BY，
+        // 字段名合法但不存在时查询直接报错（列表页 500），手工改地址栏就能触发
+        if(!empty($get['sort_by']) && !empty($get['sort_order']) && $this->isSortableField($get['sort_by'])){
             $sort = [
                 $get['sort_by'] => $get['sort_order'],
             ];
@@ -251,6 +253,33 @@ class AdminController extends Common
             }
         }
         return [(int)$page, (int)$limit, $where, $sort, $excludes];
+    }
+
+    /**
+     * 排序字段是否可放行
+     *
+     * 前端 sort_by 会原样进 ORDER BY：字段名合法但不存在时查询直接报错（列表页 500），
+     * 手工改地址栏就能触发。这里只放行本模型表的真实字段；联表排序由各控制器
+     * 自己声明 $sort 完成，不接受前端任意字段。
+     *
+     * @param mixed $field
+     * @return bool
+     */
+    protected function isSortableField($field)
+    {
+        if (!is_string($field) || !preg_match('/^\w+$/', $field)) {
+            return false;
+        }
+        if (!$this->model instanceof \think\Model) {
+            return false;
+        }
+
+        try {
+            return in_array($field, $this->model->getTableFields(), true);
+        } catch (\Throwable $e) {
+            // 取不到表结构（视图、多表名）时宁可回落默认排序，不让请求炸掉
+            return false;
+        }
     }
 
 
