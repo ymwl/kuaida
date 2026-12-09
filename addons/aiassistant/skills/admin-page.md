@@ -18,6 +18,10 @@ keywords: 列表,表格,表单,字段,控件,后台页面,增删改查,CRUD,导�
 - 关联字段命名：完整表名去掉表前缀（插件表再去掉 `addon_`）后加 `_id`。
 - 列表要按人分权限（我的 / 团队的 / 全部）：`BuildCurd` 生成时已自动带（表里有 `owner_admin_id` 就出页签与 scope 条件，只有 `admin_id` 就只做服务端范围限制）；手工改页面时照 `addons/aiassistant/guidelines/data-scope.md` 办，`admin_id` 取可见人必须传 `getViewAdminIds($admin, true)`，页签靠 easy-admin 内置监听，不另写 JS。
 - 时间字段允许为空时用 NULL 表示「未填」，不要用 0 或空字符串代替。
+- 列表的时间列用内置渲染器：`ea.table.date`（到日）/ `ea.table.month`（到月，传函数引用不能写字符串）/ `ea.table.datetime`（到秒），
+  精度不够用 `format` 参数；**不手写 `new Date()` 拼时间，也不把旧写法注释掉留着**。
+- 能排序的列只能是本表真实字段：`sort: true` 点下去后端只放行 `$this->model->getTableFields()` 里的字段，
+  联表字段（`group.name`）写了也不会生效，要按关联字段排只能控制器里写死 `$sort`。
 - 选项类字段的值与显示文案成对配置；批量导入的数据用竖线分隔。
 - 枚举 / 开关类字段的**列注释就是控件声明**：写成 `客户来源{select}(1:电话,2:微信,3:上门)`、`是否启用{switch}(0:关闭,1:开启)`，
   选项之间用英文逗号、值:文字用英文冒号；只写「客户来源：1电话 2微信」这类自然语言，生成出来是文本框，列表也只显示数字。
